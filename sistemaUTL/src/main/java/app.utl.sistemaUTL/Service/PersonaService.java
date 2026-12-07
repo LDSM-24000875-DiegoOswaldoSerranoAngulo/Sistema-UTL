@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.PersonaDAO;
+import app.utl.sistemaUTL.DAO.PersonaDAO;
 import app.utl.sistemaUTL.Model.Persona;
 import java.util.List;
 

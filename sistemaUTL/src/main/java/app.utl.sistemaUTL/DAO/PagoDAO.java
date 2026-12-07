@@ -1,4 +1,4 @@
-package app.utl.sistemaUTL.DOA;
+package app.utl.sistemaUTL.DAO;
 
 import app.utl.sistemaUTL.Model.Pago;
 import app.utl.sistemaUTL.db.ConexionMySQL;

@@ -1,7 +1,7 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.ExamenDiagnosticoDAO;
-import app.utl.sistemaUTL.DOA.IOperacionesCrud;
+import app.utl.sistemaUTL.DAO.ExamenDiagnosticoDAO;
+import app.utl.sistemaUTL.DAO.IOperacionesCrud;
 import app.utl.sistemaUTL.Model.ExamenDiagnostico;
 
 import java.math.BigDecimal;

@@ -1,7 +1,7 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.ExpedInicialDAO;
-import app.utl.sistemaUTL.DOA.IOperacionesCrud;
+import app.utl.sistemaUTL.DAO.ExpedInicialDAO;
+import app.utl.sistemaUTL.DAO.IOperacionesCrud;
 import app.utl.sistemaUTL.Model.ExpedInicial;
 
 import java.sql.Date;

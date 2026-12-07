@@ -1,4 +1,4 @@
-package app.utl.sistemaUTL.DOA;
+package app.utl.sistemaUTL.DAO;
 
 import java.sql.SQLException;
 import java.util.List;

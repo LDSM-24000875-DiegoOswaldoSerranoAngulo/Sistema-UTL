@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.CarreraDAO;
+import app.utl.sistemaUTL.DAO.CarreraDAO;
 import app.utl.sistemaUTL.Model.Carrera;
 import java.math.BigDecimal;
 import java.util.List;

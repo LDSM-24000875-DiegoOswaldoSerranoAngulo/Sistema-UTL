@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.RolDAO;
+import app.utl.sistemaUTL.DAO.RolDAO;
 import app.utl.sistemaUTL.Model.Rol;
 import java.util.List;
 

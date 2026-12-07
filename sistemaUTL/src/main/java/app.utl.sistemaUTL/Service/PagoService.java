@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.PagoDAO;
+import app.utl.sistemaUTL.DAO.PagoDAO;
 import app.utl.sistemaUTL.Model.Pago;
 
 import java.math.BigDecimal;

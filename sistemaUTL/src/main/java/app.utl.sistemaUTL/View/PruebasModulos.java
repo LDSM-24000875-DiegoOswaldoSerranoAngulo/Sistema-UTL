@@ -1,7 +1,7 @@
 package app.utl.sistemaUTL.View;
 
-import app.utl.sistemaUTL.DOA.CampusDAO;
-import app.utl.sistemaUTL.DOA.ModalidadDAO;
+import app.utl.sistemaUTL.DAO.CampusDAO;
+import app.utl.sistemaUTL.DAO.ModalidadDAO;
 import app.utl.sistemaUTL.Service.*;
 
 import java.math.BigDecimal;

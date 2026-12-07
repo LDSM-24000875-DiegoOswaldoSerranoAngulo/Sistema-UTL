@@ -1,7 +1,7 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.GrupoDAO;
-import app.utl.sistemaUTL.DOA.IOperacionesCrud;
+import app.utl.sistemaUTL.DAO.GrupoDAO;
+import app.utl.sistemaUTL.DAO.IOperacionesCrud;
 import app.utl.sistemaUTL.Model.Grupo;
 
 import java.util.List;

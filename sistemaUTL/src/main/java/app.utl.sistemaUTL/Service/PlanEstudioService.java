@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.PlanEstudioDAO;
+import app.utl.sistemaUTL.DAO.PlanEstudioDAO;
 import app.utl.sistemaUTL.Model.PlanEstudio;
 import java.util.List;
 

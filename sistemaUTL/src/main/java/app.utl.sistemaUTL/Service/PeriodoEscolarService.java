@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.PeriodoEscolarDAO;
+import app.utl.sistemaUTL.DAO.PeriodoEscolarDAO;
 import app.utl.sistemaUTL.Model.PeriodoEscolar;
 import java.sql.Date;
 import java.time.LocalDate;

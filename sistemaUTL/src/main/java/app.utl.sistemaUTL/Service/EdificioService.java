@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.EdificioDAO;
+import app.utl.sistemaUTL.DAO.EdificioDAO;
 import app.utl.sistemaUTL.Model.Edificio;
 import java.util.List;
 

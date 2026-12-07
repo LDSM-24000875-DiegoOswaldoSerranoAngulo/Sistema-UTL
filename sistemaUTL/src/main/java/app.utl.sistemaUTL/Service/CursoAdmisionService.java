@@ -1,7 +1,7 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.CursoAdmisionDAO;
-import app.utl.sistemaUTL.DOA.IOperacionesCrud;
+import app.utl.sistemaUTL.DAO.CursoAdmisionDAO;
+import app.utl.sistemaUTL.DAO.IOperacionesCrud;
 import app.utl.sistemaUTL.Model.CursoAdmision;
 
 import java.sql.Date;

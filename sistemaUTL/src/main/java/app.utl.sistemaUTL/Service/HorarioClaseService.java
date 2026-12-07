@@ -1,7 +1,7 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.HorarioClaseDAO;
-import app.utl.sistemaUTL.DOA.IOperacionesCrud;
+import app.utl.sistemaUTL.DAO.HorarioClaseDAO;
+import app.utl.sistemaUTL.DAO.IOperacionesCrud;
 import app.utl.sistemaUTL.Model.HorarioClase;
 
 import java.sql.Time;

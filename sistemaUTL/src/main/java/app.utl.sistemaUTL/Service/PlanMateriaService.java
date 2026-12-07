@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.PlanMateriaDAO;
+import app.utl.sistemaUTL.DAO.PlanMateriaDAO;
 import app.utl.sistemaUTL.Model.PlanMateria;
 import java.util.List;
 
