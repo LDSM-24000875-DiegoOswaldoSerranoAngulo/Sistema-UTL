@@ -7,7 +7,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CursoAdmisionDOA implements IOperacionesCrud<CursoAdmision> {
+public class CursoAdmisionDAO implements IOperacionesCrud<CursoAdmision> {
 
     @Override
     public int crear(CursoAdmision c) throws SQLException {

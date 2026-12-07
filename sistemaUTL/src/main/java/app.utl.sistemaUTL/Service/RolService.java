@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.RolDOA;
+import app.utl.sistemaUTL.DOA.RolDAO;
 import app.utl.sistemaUTL.Model.Rol;
 import java.util.List;
 
@@ -10,7 +10,7 @@ import java.util.List;
  * el procedimiento vuelve a validar y además revisa duplicados.
  */
 public class RolService {
-    private final RolDOA dao = new RolDOA();
+    private final RolDAO dao = new RolDAO();
 
     /** Da de alta un rol nuevo. */
     public void guardar(String nombre) throws Exception {

@@ -1,11 +1,11 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.PlanEstudioDOA;
+import app.utl.sistemaUTL.DOA.PlanEstudioDAO;
 import app.utl.sistemaUTL.Model.PlanEstudio;
 import java.util.List;
 
 public class PlanEstudioService {
-    private final PlanEstudioDOA dao = new PlanEstudioDOA();
+    private final PlanEstudioDAO dao = new PlanEstudioDAO();
 
     public void guardar(String nombre, String anioStr) throws Exception {
         int anio = validar(nombre, anioStr);

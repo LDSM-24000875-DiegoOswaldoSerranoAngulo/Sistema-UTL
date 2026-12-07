@@ -1,11 +1,11 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.MateriaDOA;
+import app.utl.sistemaUTL.DOA.MateriaDAO;
 import app.utl.sistemaUTL.Model.Materia;
 import java.util.List;
 
 public class MateriaService {
-    private final MateriaDOA dao = new MateriaDOA();
+    private final MateriaDAO dao = new MateriaDAO();
 
     public void guardar(String nombre, String tipo) throws Exception {
         validar(nombre, tipo);

@@ -7,7 +7,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class GrupoDOA implements IOperacionesCrud<Grupo> {
+public class GrupoDAO implements IOperacionesCrud<Grupo> {
 
     @Override
     public int crear(Grupo g) throws SQLException {

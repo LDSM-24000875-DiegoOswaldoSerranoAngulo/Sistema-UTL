@@ -17,7 +17,7 @@ import java.util.List;
  * Los errores de los procedimientos (SIGNAL) llegan como SQLException:
  *   getMessage()  -> texto para mostrar al usuario
  */
-public class PlanMateriaDOA {
+public class PlanMateriaDAO {
 
     /** Devuelve todas las asignaciones activas, ordenadas por plan y cuatrimestre. */
     public List<PlanMateria> listar() throws SQLException {

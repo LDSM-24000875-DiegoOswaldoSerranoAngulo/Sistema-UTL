@@ -7,7 +7,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PagoDOA implements IOperacionesLectura<Pago> {
+public class PagoDAO implements IOperacionesLectura<Pago> {
 
     @Override
     public int crear(Pago p) throws SQLException {

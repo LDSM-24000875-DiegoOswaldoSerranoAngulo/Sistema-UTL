@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.CarreraDOA;
+import app.utl.sistemaUTL.DOA.CarreraDAO;
 import app.utl.sistemaUTL.Model.Carrera;
 import java.math.BigDecimal;
 import java.util.List;
@@ -12,7 +12,7 @@ import java.util.List;
  * plan existan, y que no haya duplicados.
  */
 public class CarreraService {
-    private final CarreraDOA dao = new CarreraDOA();
+    private final CarreraDAO dao = new CarreraDAO();
 
     /** Da de alta una carrera nueva. idPlanEstudio puede ser null (sin plan). */
     public void guardar(String nombre, double duracionAnios, int idCampus, int idModalidad, Integer idPlanEstudio) throws Exception {

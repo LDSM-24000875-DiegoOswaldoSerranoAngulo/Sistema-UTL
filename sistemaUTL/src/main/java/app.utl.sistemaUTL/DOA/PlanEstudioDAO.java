@@ -6,7 +6,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PlanEstudioDOA {
+public class PlanEstudioDAO {
     public void crear(PlanEstudio pe) throws SQLException {
         try (Connection conn = ConexionMySQL.getConnection();
              CallableStatement cs = conn.prepareCall("{CALL sp_plan_crear(?, ?)}")) {

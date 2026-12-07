@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.ExpedInicialDOA;
+import app.utl.sistemaUTL.DOA.ExpedInicialDAO;
 import app.utl.sistemaUTL.DOA.IOperacionesCrud;
 import app.utl.sistemaUTL.Model.ExpedInicial;
 
@@ -13,7 +13,7 @@ public class ExpedInicialService {
     private final IOperacionesCrud<ExpedInicial> dao;
 
     public ExpedInicialService() {
-        this.dao = new ExpedInicialDOA();
+        this.dao = new ExpedInicialDAO();
     }
 
     public ExpedInicialService(IOperacionesCrud<ExpedInicial> dao) {

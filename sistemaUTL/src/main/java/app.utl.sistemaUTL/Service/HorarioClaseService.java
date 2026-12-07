@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.HorarioClaseDOA;
+import app.utl.sistemaUTL.DOA.HorarioClaseDAO;
 import app.utl.sistemaUTL.DOA.IOperacionesCrud;
 import app.utl.sistemaUTL.Model.HorarioClase;
 
@@ -18,7 +18,7 @@ public class HorarioClaseService {
     private final IOperacionesCrud<HorarioClase> dao;
 
     public HorarioClaseService() {
-        this.dao = new HorarioClaseDOA();
+        this.dao = new HorarioClaseDAO();
     }
 
     public HorarioClaseService(IOperacionesCrud<HorarioClase> dao) {

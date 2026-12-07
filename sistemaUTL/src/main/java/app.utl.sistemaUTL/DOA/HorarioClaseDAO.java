@@ -7,7 +7,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class HorarioClaseDOA implements IOperacionesCrud<HorarioClase> {
+public class HorarioClaseDAO implements IOperacionesCrud<HorarioClase> {
 
     @Override
     public int crear(HorarioClase h) throws SQLException {

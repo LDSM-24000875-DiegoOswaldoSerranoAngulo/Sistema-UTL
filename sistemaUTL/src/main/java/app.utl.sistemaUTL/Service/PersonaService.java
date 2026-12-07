@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.PersonaDOA;
+import app.utl.sistemaUTL.DOA.PersonaDAO;
 import app.utl.sistemaUTL.Model.Persona;
 import java.util.List;
 
@@ -14,7 +14,7 @@ import java.util.List;
  * Aquí es donde la contraseña se cifra: el DOA y MySQL nunca ven el texto.
  */
 public class PersonaService {
-    private final PersonaDOA dao = new PersonaDOA();
+    private final PersonaDAO dao = new PersonaDAO();
 
     /**
      * Da de alta un usuario. Solo UNO de idAspirante, idAlumno, idProfesor e

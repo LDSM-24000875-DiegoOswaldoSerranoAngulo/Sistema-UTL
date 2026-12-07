@@ -1,7 +1,7 @@
 package app.utl.sistemaUTL.View;
 
-import app.utl.sistemaUTL.DOA.CampusDOA;
-import app.utl.sistemaUTL.DOA.ModalidadDOA;
+import app.utl.sistemaUTL.DOA.CampusDAO;
+import app.utl.sistemaUTL.DOA.ModalidadDAO;
 import app.utl.sistemaUTL.Service.*;
 
 import java.math.BigDecimal;
@@ -53,8 +53,8 @@ public class PruebasModulos {
     }
 
     private static void probarCatalogos() throws Exception {
-        CampusDOA campusDAO = new CampusDOA();
-        ModalidadDOA modalidadDAO = new ModalidadDOA();
+        CampusDAO campusDAO = new CampusDAO();
+        ModalidadDAO modalidadDAO = new ModalidadDAO();
         System.out.println("\n--- CAMPUS ---");
         campusDAO.listar().forEach(System.out::println);
         System.out.println("\n--- MODALIDADES ---");

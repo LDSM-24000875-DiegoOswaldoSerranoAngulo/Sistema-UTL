@@ -14,7 +14,7 @@ import java.util.List;
  * Los errores de los procedimientos (SIGNAL) llegan como SQLException:
  *   getMessage()  -> texto para mostrar al usuario
  */
-public class EdificioDOA {
+public class EdificioDAO {
 
     /** Devuelve los edificios activos, ordenados por campus y nombre. */
     public List<Edificio> listar() throws SQLException {

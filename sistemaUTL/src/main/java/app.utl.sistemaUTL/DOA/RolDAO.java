@@ -15,7 +15,7 @@ import java.util.List;
  *   getMessage()  -> texto para mostrar al usuario
  *   getSQLState() -> 45400 (dato inválido), 45404 (no existe), 45409 (duplicado)
  */
-public class RolDOA {
+public class RolDAO {
 
     /** Devuelve los roles activos, ordenados por nombre. */
     public List<Rol> listar() throws SQLException {

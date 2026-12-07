@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.PlanMateriaDOA;
+import app.utl.sistemaUTL.DOA.PlanMateriaDAO;
 import app.utl.sistemaUTL.Model.PlanMateria;
 import java.util.List;
 
@@ -11,7 +11,7 @@ import java.util.List;
  * existan y que la materia no esté repetida en el mismo plan.
  */
 public class PlanMateriaService {
-    private final PlanMateriaDOA dao = new PlanMateriaDOA();
+    private final PlanMateriaDAO dao = new PlanMateriaDAO();
 
     /** Asigna una materia a un plan de estudio en un cuatrimestre. */
     public void guardar(int idPlan, int idMateria, int cuatrimestre) throws Exception {

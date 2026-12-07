@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.GuiaEstudioDOA;
+import app.utl.sistemaUTL.DOA.GuiaEstudioDAO;
 import app.utl.sistemaUTL.Model.GuiaEstudio;
 import java.util.List;
 
@@ -10,7 +10,7 @@ import java.util.List;
  * el procedimiento vuelve a validar y además revisa duplicados.
  */
 public class GuiaEstudioService {
-    private final GuiaEstudioDOA dao = new GuiaEstudioDOA();
+    private final GuiaEstudioDAO dao = new GuiaEstudioDAO();
 
     /** Da de alta una guía nueva. */
     public void guardar(String area, String tema) throws Exception {

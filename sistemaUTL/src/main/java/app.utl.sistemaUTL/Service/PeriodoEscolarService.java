@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.PeriodoEscolarDOA;
+import app.utl.sistemaUTL.DOA.PeriodoEscolarDAO;
 import app.utl.sistemaUTL.Model.PeriodoEscolar;
 import java.sql.Date;
 import java.time.LocalDate;
@@ -9,7 +9,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 public class PeriodoEscolarService {
-    private final PeriodoEscolarDOA dao = new PeriodoEscolarDOA();
+    private final PeriodoEscolarDAO dao = new PeriodoEscolarDAO();
 
     public void guardar(String nombre, String fechaInicioStr, String fechaFinStr) throws Exception {
         validar(nombre, fechaInicioStr, fechaFinStr);

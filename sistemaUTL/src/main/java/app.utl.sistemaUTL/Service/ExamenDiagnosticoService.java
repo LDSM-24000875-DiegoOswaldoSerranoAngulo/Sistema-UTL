@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.ExamenDiagnosticoDOA;
+import app.utl.sistemaUTL.DOA.ExamenDiagnosticoDAO;
 import app.utl.sistemaUTL.DOA.IOperacionesCrud;
 import app.utl.sistemaUTL.Model.ExamenDiagnostico;
 
@@ -16,7 +16,7 @@ public class ExamenDiagnosticoService {
     private final IOperacionesCrud<ExamenDiagnostico> dao;
 
     public ExamenDiagnosticoService() {
-        this.dao = new ExamenDiagnosticoDOA();
+        this.dao = new ExamenDiagnosticoDAO();
     }
 
     public ExamenDiagnosticoService(IOperacionesCrud<ExamenDiagnostico> dao) {

@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.AulaDOA;
+import app.utl.sistemaUTL.DOA.AulaDAO;
 import app.utl.sistemaUTL.Model.Aula;
 import java.util.List;
 
@@ -11,7 +11,7 @@ import java.util.List;
  * y que no haya duplicados.
  */
 public class AulaService {
-    private final AulaDOA dao = new AulaDOA();
+    private final AulaDAO dao = new AulaDAO();
 
     /** Da de alta un aula nueva. El tipo puede ser null. */
     public void guardar(String numero, String tipo, int idEdificio) throws Exception {

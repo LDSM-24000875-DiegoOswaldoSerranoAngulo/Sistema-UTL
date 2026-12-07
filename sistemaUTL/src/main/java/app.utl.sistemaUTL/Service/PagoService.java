@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.PagoDOA;
+import app.utl.sistemaUTL.DOA.PagoDAO;
 import app.utl.sistemaUTL.Model.Pago;
 
 import java.math.BigDecimal;
@@ -10,13 +10,13 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 
 public class PagoService {
-    private final PagoDOA dao;
+    private final PagoDAO dao;
 
     public PagoService() {
-        this.dao = new PagoDOA();
+        this.dao = new PagoDAO();
     }
 
-    public PagoService(PagoDOA dao) {
+    public PagoService(PagoDAO dao) {
         this.dao = dao;
     }
 

@@ -6,7 +6,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MateriaDOA {
+public class MateriaDAO {
     public void crear(Materia m) throws SQLException {
         try (Connection conn = ConexionMySQL.getConnection();
              CallableStatement cs = conn.prepareCall("{CALL sp_materia_crear(?, ?)}")) {

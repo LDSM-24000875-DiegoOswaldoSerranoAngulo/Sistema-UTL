@@ -1,15 +1,15 @@
 package app.utl.sistemaUTL.View;
 
-import app.utl.sistemaUTL.DOA.CampusDOA;
-import app.utl.sistemaUTL.DOA.ModalidadDOA;
+import app.utl.sistemaUTL.DOA.CampusDAO;
+import app.utl.sistemaUTL.DOA.ModalidadDAO;
 import app.utl.sistemaUTL.Service.MateriaService;
 import app.utl.sistemaUTL.Service.PeriodoEscolarService;
 import app.utl.sistemaUTL.Service.PlanEstudioService;
 
 public class Main {
     public static void main(String[] args) {
-        CampusDOA campusDAO = new CampusDOA();
-        ModalidadDOA modalidadDAO = new ModalidadDOA();
+        CampusDAO campusDAO = new CampusDAO();
+        ModalidadDAO modalidadDAO = new ModalidadDAO();
         PeriodoEscolarService periodoService = new PeriodoEscolarService();
         MateriaService materiaService = new MateriaService();
         PlanEstudioService planService = new PlanEstudioService();

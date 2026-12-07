@@ -6,7 +6,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PeriodoEscolarDOA {
+public class PeriodoEscolarDAO {
     public void crear(PeriodoEscolar p) throws SQLException {
         try (Connection conn = ConexionMySQL.getConnection();
              CallableStatement cs = conn.prepareCall("{CALL sp_periodo_crear(?, ?, ?)}")) {

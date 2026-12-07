@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.ClaseDOA;
+import app.utl.sistemaUTL.DOA.ClaseDAO;
 import app.utl.sistemaUTL.DOA.IOperacionesCrud;
 import app.utl.sistemaUTL.Model.Clase;
 
@@ -10,7 +10,7 @@ public class ClaseService {
     private final IOperacionesCrud<Clase> dao;
 
     public ClaseService() {
-        this.dao = new ClaseDOA();
+        this.dao = new ClaseDAO();
     }
 
     public ClaseService(IOperacionesCrud<Clase> dao) {

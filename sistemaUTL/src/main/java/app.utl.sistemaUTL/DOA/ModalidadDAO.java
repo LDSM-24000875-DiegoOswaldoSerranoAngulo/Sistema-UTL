@@ -6,7 +6,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ModalidadDOA {
+public class ModalidadDAO {
     public List<Modalidad> listar() throws SQLException {
         List<Modalidad> lista = new ArrayList<>();
         try (Connection conn = ConexionMySQL.getConnection();

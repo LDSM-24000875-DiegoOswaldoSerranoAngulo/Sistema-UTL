@@ -1,6 +1,6 @@
 package app.utl.sistemaUTL.Service;
 
-import app.utl.sistemaUTL.DOA.GrupoDOA;
+import app.utl.sistemaUTL.DOA.GrupoDAO;
 import app.utl.sistemaUTL.DOA.IOperacionesCrud;
 import app.utl.sistemaUTL.Model.Grupo;
 
@@ -10,7 +10,7 @@ public class GrupoService {
     private final IOperacionesCrud<Grupo> dao;
 
     public GrupoService() {
-        this.dao = new GrupoDOA();
+        this.dao = new GrupoDAO();
     }
 
     public GrupoService(IOperacionesCrud<Grupo> dao) {

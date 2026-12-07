@@ -17,7 +17,7 @@ import java.util.List;
  * Los errores de los procedimientos (SIGNAL) llegan como SQLException:
  *   getMessage()  -> texto para mostrar al usuario
  */
-public class PersonaDOA {
+public class PersonaDAO {
 
     /** Devuelve los usuarios activos, ordenados por correo (sin contraseña). */
     public List<Persona> listar() throws SQLException {

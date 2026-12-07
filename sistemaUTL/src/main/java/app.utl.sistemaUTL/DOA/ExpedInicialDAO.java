@@ -7,7 +7,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ExpedInicialDOA implements IOperacionesCrud<ExpedInicial> {
+public class ExpedInicialDAO implements IOperacionesCrud<ExpedInicial> {
 
     @Override
     public int crear(ExpedInicial exp) throws SQLException {
