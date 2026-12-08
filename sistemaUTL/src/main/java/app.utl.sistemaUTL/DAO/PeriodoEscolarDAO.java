@@ -1,12 +1,14 @@
 package app.utl.sistemaUTL.DAO;
 
-import app.utl.sistemaUTL.db.ConexionMySQL;
 import app.utl.sistemaUTL.Model.PeriodoEscolar;
+import app.utl.sistemaUTL.db.ConexionMySQL;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
 public class PeriodoEscolarDAO {
+
     public void crear(PeriodoEscolar p) throws SQLException {
         try (Connection conn = ConexionMySQL.getConnection();
              CallableStatement cs = conn.prepareCall("{CALL sp_periodo_crear(?, ?, ?)}")) {
@@ -23,10 +25,20 @@ public class PeriodoEscolarDAO {
              CallableStatement cs = conn.prepareCall("{CALL sp_periodo_listar()}");
              ResultSet rs = cs.executeQuery()) {
             while (rs.next()) {
-                lista.add(new PeriodoEscolar(rs.getInt("id_periodo"), rs.getString("nombre_periodo"), rs.getDate("fecha_inicio"), rs.getDate("fecha_fin")));
+                lista.add(mapear(rs));
             }
         }
         return lista;
+    }
+
+    public PeriodoEscolar obtenerPorId(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_periodo_obtener(?)}")) {
+            cs.setInt(1, id);
+            try (ResultSet rs = cs.executeQuery()) {
+                return rs.next() ? mapear(rs) : null;
+            }
+        }
     }
 
     public void actualizar(PeriodoEscolar p) throws SQLException {
@@ -46,5 +58,14 @@ public class PeriodoEscolarDAO {
             cs.setInt(1, id);
             cs.execute();
         }
+    }
+
+    private PeriodoEscolar mapear(ResultSet rs) throws SQLException {
+        return new PeriodoEscolar(
+                rs.getInt("id_periodo"),
+                rs.getString("nombre_periodo"),
+                rs.getDate("fecha_inicio"),
+                rs.getDate("fecha_fin")
+        );
     }
 }

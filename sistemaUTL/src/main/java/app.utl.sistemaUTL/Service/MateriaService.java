@@ -2,6 +2,7 @@ package app.utl.sistemaUTL.Service;
 
 import app.utl.sistemaUTL.DAO.MateriaDAO;
 import app.utl.sistemaUTL.Model.Materia;
+
 import java.util.List;
 
 public class MateriaService {
@@ -12,16 +13,25 @@ public class MateriaService {
         dao.crear(new Materia(0, nombre.trim(), tipo));
     }
 
-    public List<Materia> listar() throws Exception { return dao.listar(); }
+    public List<Materia> listar() throws Exception {
+        return dao.listar();
+    }
+
+    public Materia obtener(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID de la materia debe ser mayor a 0.");
+        Materia m = dao.obtenerPorId(id);
+        if (m == null) throw new Exception("La materia no existe o está inactiva.");
+        return m;
+    }
 
     public void actualizar(int id, String nombre, String tipo) throws Exception {
-        if (id <= 0) throw new Exception("El ID de la materia debe ser mayor a 0.");
+        if (id <= 0) throw new Exception("[Java] El ID de la materia debe ser mayor a 0.");
         validar(nombre, tipo);
         dao.actualizar(new Materia(id, nombre.trim(), tipo));
     }
 
     public void eliminar(int id) throws Exception {
-        if (id <= 0) throw new Exception("El ID de la materia debe ser mayor a 0.");
+        if (id <= 0) throw new Exception("[Java] El ID de la materia debe ser mayor a 0.");
         dao.eliminar(id);
     }
 

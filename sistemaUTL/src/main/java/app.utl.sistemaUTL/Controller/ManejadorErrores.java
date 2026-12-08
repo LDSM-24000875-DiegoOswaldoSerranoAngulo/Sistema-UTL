@@ -28,7 +28,10 @@ import java.util.Map;
         AulaController.class,
         CarreraController.class,
         PlanMateriaController.class,
-        PersonaController.class
+        PersonaController.class,
+        MateriaController.class,
+        PeriodoEscolarController.class,
+        PlanEstudioController.class
 })
 public class ManejadorErrores {
 

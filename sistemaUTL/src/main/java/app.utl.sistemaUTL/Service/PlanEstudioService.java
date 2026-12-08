@@ -2,6 +2,7 @@ package app.utl.sistemaUTL.Service;
 
 import app.utl.sistemaUTL.DAO.PlanEstudioDAO;
 import app.utl.sistemaUTL.Model.PlanEstudio;
+
 import java.util.List;
 
 public class PlanEstudioService {
@@ -12,16 +13,25 @@ public class PlanEstudioService {
         dao.crear(new PlanEstudio(0, nombre.trim(), anio));
     }
 
-    public List<PlanEstudio> listar() throws Exception { return dao.listar(); }
+    public List<PlanEstudio> listar() throws Exception {
+        return dao.listar();
+    }
+
+    public PlanEstudio obtener(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del plan debe ser mayor a 0.");
+        PlanEstudio pe = dao.obtenerPorId(id);
+        if (pe == null) throw new Exception("El plan de estudio no existe o está inactivo.");
+        return pe;
+    }
 
     public void actualizar(int id, String nombre, String anioStr) throws Exception {
-        if (id <= 0) throw new Exception("El ID del plan debe ser mayor a 0.");
+        if (id <= 0) throw new Exception("[Java] El ID del plan debe ser mayor a 0.");
         int anio = validar(nombre, anioStr);
         dao.actualizar(new PlanEstudio(id, nombre.trim(), anio));
     }
 
     public void eliminar(int id) throws Exception {
-        if (id <= 0) throw new Exception("El ID del plan debe ser mayor a 0.");
+        if (id <= 0) throw new Exception("[Java] El ID del plan debe ser mayor a 0.");
         dao.eliminar(id);
     }
 

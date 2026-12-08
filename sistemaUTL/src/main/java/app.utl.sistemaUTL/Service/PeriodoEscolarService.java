@@ -2,6 +2,7 @@ package app.utl.sistemaUTL.Service;
 
 import app.utl.sistemaUTL.DAO.PeriodoEscolarDAO;
 import app.utl.sistemaUTL.Model.PeriodoEscolar;
+
 import java.sql.Date;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -16,16 +17,25 @@ public class PeriodoEscolarService {
         dao.crear(new PeriodoEscolar(0, nombre.trim(), Date.valueOf(fechaInicioStr.trim()), Date.valueOf(fechaFinStr.trim())));
     }
 
-    public List<PeriodoEscolar> listar() throws Exception { return dao.listar(); }
+    public List<PeriodoEscolar> listar() throws Exception {
+        return dao.listar();
+    }
+
+    public PeriodoEscolar obtener(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del periodo debe ser mayor a 0.");
+        PeriodoEscolar p = dao.obtenerPorId(id);
+        if (p == null) throw new Exception("El periodo escolar no existe o está inactivo.");
+        return p;
+    }
 
     public void actualizar(int id, String nombre, String fechaInicioStr, String fechaFinStr) throws Exception {
-        if (id <= 0) throw new Exception("El ID del periodo debe ser mayor a 0.");
+        if (id <= 0) throw new Exception("[Java] El ID del periodo debe ser mayor a 0.");
         validar(nombre, fechaInicioStr, fechaFinStr);
         dao.actualizar(new PeriodoEscolar(id, nombre.trim(), Date.valueOf(fechaInicioStr.trim()), Date.valueOf(fechaFinStr.trim())));
     }
 
     public void eliminar(int id) throws Exception {
-        if (id <= 0) throw new Exception("El ID del periodo debe ser mayor a 0.");
+        if (id <= 0) throw new Exception("[Java] El ID del periodo debe ser mayor a 0.");
         dao.eliminar(id);
     }
 

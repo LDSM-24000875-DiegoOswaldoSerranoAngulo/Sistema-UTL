@@ -1,0 +1,4232 @@
+﻿=== AulaController.java ===
+package app.utl.sistemaUTL.Controller;
+
+import app.utl.sistemaUTL.Model.Aula;
+import app.utl.sistemaUTL.Service.AulaService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping(path = "api/v1/aula")
+public class AulaController {
+
+    private final AulaService service = new AulaService();
+
+    // GET api/v1/aula -> lista las aulas activas
+    @GetMapping("")
+    public ResponseEntity<List<Aula>> getAll() throws Exception {
+        return ResponseEntity.status(HttpStatus.OK).body(service.listar());
+    }
+
+    // GET api/v1/aula/3 -> un aula por id
+    @GetMapping("/{id}")
+    public ResponseEntity<Aula> getById(@PathVariable int id) throws Exception {
+        return ResponseEntity.status(HttpStatus.OK).body(service.obtener(id));
+    }
+
+    // POST api/v1/aula  con body {"numeroAula": "A-101", "tipoAula": "Salon", "idEdificio": 1}
+    // tipoAula es opcional (Salon, Laboratorio de computo o Auditorio)
+    @PostMapping("")
+    public ResponseEntity<Map<String, String>> create(@RequestBody Aula aula) throws Exception {
+        service.guardar(aula.getNumeroAula(), aula.getTipoAula(), aula.getIdEdificio());
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("mensaje", "Aula creada correctamente."));
+    }
+
+    // PUT api/v1/aula/3  con body {"numeroAula": "...", "tipoAula": "...", "idEdificio": 1}
+    @PutMapping("/{id}")
+    public ResponseEntity<Map<String, String>> update(@PathVariable int id, @RequestBody Aula aula) throws Exception {
+        service.actualizar(id, aula.getNumeroAula(), aula.getTipoAula(), aula.getIdEdificio());
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("mensaje", "Aula actualizada correctamente."));
+    }
+
+    // DELETE api/v1/aula/3 -> borrado lÃ³gico (no deja si estÃ¡ en uso)
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Map<String, String>> delete(@PathVariable int id) throws Exception {
+        service.eliminar(id);
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("mensaje", "Aula eliminada correctamente."));
+    }
+}
+=== CampusController.java ===
+package app.utl.sistemaUTL.Controller;
+
+
+import app.utl.sistemaUTL.DAO.CampusDAO;
+import app.utl.sistemaUTL.Model.Campus;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.sql.SQLException;
+import java.util.List;
+
+@RestController
+@RequestMapping(path = "api/v1/campus")
+public class CampusController {
+
+    private final CampusDAO dao = new CampusDAO();
+
+    @GetMapping("")
+    public ResponseEntity<List<Campus>> getAll() throws SQLException {
+        return ResponseEntity.status(HttpStatus.OK).body(dao.listar());
+    }
+}
+=== CarreraController.java ===
+package app.utl.sistemaUTL.Controller;
+
+import app.utl.sistemaUTL.Model.Carrera;
+import app.utl.sistemaUTL.Service.CarreraService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping(path = "api/v1/carrera")
+public class CarreraController {
+
+    private final CarreraService service = new CarreraService();
+
+    // GET api/v1/carrera -> lista las carreras activas
+    @GetMapping("")
+    public ResponseEntity<List<Carrera>> getAll() throws Exception {
+        return ResponseEntity.status(HttpStatus.OK).body(service.listar());
+    }
+
+    // GET api/v1/carrera/3 -> una carrera por id
+    @GetMapping("/{id}")
+    public ResponseEntity<Carrera> getById(@PathVariable int id) throws Exception {
+        return ResponseEntity.status(HttpStatus.OK).body(service.obtener(id));
+    }
+
+    // POST api/v1/carrera
+    // body: {"nombreCarrera": "TSU en Desarrollo de Software", "duracionAnios": 2.0,
+    //        "idCampus": 1, "idModalidad": 1, "idPlanEstudio": null}
+    // idPlanEstudio es opcional
+    @PostMapping("")
+    public ResponseEntity<Map<String, String>> create(@RequestBody Carrera carrera) throws Exception {
+        service.guardar(carrera.getNombreCarrera(), duracion(carrera), carrera.getIdCampus(),
+                carrera.getIdModalidad(), carrera.getIdPlanEstudio());
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("mensaje", "Carrera creada correctamente."));
+    }
+
+    // PUT api/v1/carrera/3  con el mismo body del POST
+    @PutMapping("/{id}")
+    public ResponseEntity<Map<String, String>> update(@PathVariable int id, @RequestBody Carrera carrera) throws Exception {
+        service.actualizar(id, carrera.getNombreCarrera(), duracion(carrera), carrera.getIdCampus(),
+                carrera.getIdModalidad(), carrera.getIdPlanEstudio());
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("mensaje", "Carrera actualizada correctamente."));
+    }
+
+    // DELETE api/v1/carrera/3 -> borrado lÃ³gico (no deja si tiene aspirantes o grupos activos)
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Map<String, String>> delete(@PathVariable int id) throws Exception {
+        service.eliminar(id);
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("mensaje", "Carrera eliminada correctamente."));
+    }
+
+    // El modelo guarda la duraciÃ³n como BigDecimal y el Service la recibe como double.
+    // Si no la mandan, se pasa 0 y el Service responde que debe ser mayor a 0.
+    private double duracion(Carrera carrera) {
+        return carrera.getDuracionAnios() == null ? 0 : carrera.getDuracionAnios().doubleValue();
+    }
+}
+=== EdificioController.java ===
+package app.utl.sistemaUTL.Controller;
+
+import app.utl.sistemaUTL.Model.Edificio;
+import app.utl.sistemaUTL.Service.EdificioService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping(path = "api/v1/edificio")
+public class EdificioController {
+
+    private final EdificioService service = new EdificioService();
+
+    // GET api/v1/edificio -> lista los edificios activos
+    @GetMapping("")
+    public ResponseEntity<List<Edificio>> getAll() throws Exception {
+        return ResponseEntity.status(HttpStatus.OK).body(service.listar());
+    }
+
+    // GET api/v1/edificio/3 -> un edificio por id
+    @GetMapping("/{id}")
+    public ResponseEntity<Edificio> getById(@PathVariable int id) throws Exception {
+        return ResponseEntity.status(HttpStatus.OK).body(service.obtener(id));
+    }
+
+    // POST api/v1/edificio  con body {"nombre": "Edificio A", "tipoEdificio": "Docencia", "idCampus": 1}
+    // tipoEdificio es opcional (Docencia, Laboratorios o Administrativo)
+    @PostMapping("")
+    public ResponseEntity<Map<String, String>> create(@RequestBody Edificio edificio) throws Exception {
+        service.guardar(edificio.getNombre(), edificio.getTipoEdificio(), edificio.getIdCampus());
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("mensaje", "Edificio creado correctamente."));
+    }
+
+    // PUT api/v1/edificio/3  con body {"nombre": "...", "tipoEdificio": "...", "idCampus": 1}
+    @PutMapping("/{id}")
+    public ResponseEntity<Map<String, String>> update(@PathVariable int id, @RequestBody Edificio edificio) throws Exception {
+        service.actualizar(id, edificio.getNombre(), edificio.getTipoEdificio(), edificio.getIdCampus());
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("mensaje", "Edificio actualizado correctamente."));
+    }
+
+    // DELETE api/v1/edificio/3 -> borrado lÃ³gico (no deja si tiene aulas activas)
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Map<String, String>> delete(@PathVariable int id) throws Exception {
+        service.eliminar(id);
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("mensaje", "Edificio eliminado correctamente."));
+    }
+}
+=== GuiaEstudioController.java ===
+package app.utl.sistemaUTL.Controller;
+
+import app.utl.sistemaUTL.Model.GuiaEstudio;
+import app.utl.sistemaUTL.Service.GuiaEstudioService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping(path = "api/v1/guia-estudio")
+public class GuiaEstudioController {
+
+    private final GuiaEstudioService service = new GuiaEstudioService();
+
+    // GET api/v1/guia-estudio -> lista las guÃ­as activas
+    @GetMapping("")
+    public ResponseEntity<List<GuiaEstudio>> getAll() throws Exception {
+        return ResponseEntity.status(HttpStatus.OK).body(service.listar());
+    }
+
+    // GET api/v1/guia-estudio/3 -> una guÃ­a por id
+    @GetMapping("/{id}")
+    public ResponseEntity<GuiaEstudio> getById(@PathVariable int id) throws Exception {
+        return ResponseEntity.status(HttpStatus.OK).body(service.obtener(id));
+    }
+
+    // POST api/v1/guia-estudio  con body {"area": "Matematicas", "tema": "Ecuaciones de primer grado"}
+    @PostMapping("")
+    public ResponseEntity<Map<String, String>> create(@RequestBody GuiaEstudio guia) throws Exception {
+        service.guardar(guia.getArea(), guia.getTema());
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("mensaje", "GuÃ­a de estudio creada correctamente."));
+    }
+
+    // PUT api/v1/guia-estudio/3  con body {"area": "...", "tema": "..."}
+    @PutMapping("/{id}")
+    public ResponseEntity<Map<String, String>> update(@PathVariable int id, @RequestBody GuiaEstudio guia) throws Exception {
+        service.actualizar(id, guia.getArea(), guia.getTema());
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("mensaje", "GuÃ­a de estudio actualizada correctamente."));
+    }
+
+    // DELETE api/v1/guia-estudio/3 -> borrado lÃ³gico
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Map<String, String>> delete(@PathVariable int id) throws Exception {
+        service.eliminar(id);
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("mensaje", "GuÃ­a de estudio eliminada correctamente."));
+    }
+}
+=== ManejadorErrores.java ===
+package app.utl.sistemaUTL.Controller;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+import java.sql.SQLException;
+import java.util.Map;
+
+/**
+ * Convierte los errores de los Service y de MySQL en respuestas JSON con el
+ * mensaje claro, para que quien llame al endpoint vea quÃ© saliÃ³ mal
+ * (por ejemplo {"error": "[Java] El nombre del rol es obligatorio."}).
+ *
+ * Sin esta clase, Spring responde solo "500 Internal Server Error" y el mensaje se pierde.
+ *
+ * EstÃ¡ limitada con assignableTypes a los controllers de estas 7 tablas, para
+ * no cambiar cÃ³mo responden los controllers de los demÃ¡s. Si el equipo decide
+ * usar un manejador de errores global, se quita assignableTypes (o se borra la clase).
+ */
+@RestControllerAdvice(assignableTypes = {
+        RolController.class,
+        GuiaEstudioController.class,
+        EdificioController.class,
+        AulaController.class,
+        CarreraController.class,
+        PlanMateriaController.class,
+        PersonaController.class
+})
+public class ManejadorErrores {
+
+    // Errores de los procedimientos (SIGNAL SQLSTATE '45000') = datos invÃ¡lidos, duplicados o no existe.
+    // Cualquier otro SQLException (conexiÃ³n caÃ­da, etc.) es un fallo del servidor y no se muestra su detalle.
+    @ExceptionHandler(SQLException.class)
+    public ResponseEntity<Map<String, String>> manejarSql(SQLException e) {
+        if ("45000".equals(e.getSQLState())) {
+            return error(estadoSegunMensaje(e.getMessage()), e.getMessage());
+        }
+        e.printStackTrace();
+        return error(HttpStatus.INTERNAL_SERVER_ERROR, "Error al comunicarse con la base de datos.");
+    }
+
+    // Errores de validaciÃ³n lanzados por los Service (los que llevan "[Java]" y los de "no existe")
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, String>> manejarValidacion(Exception e) {
+        return error(estadoSegunMensaje(e.getMessage()), e.getMessage());
+    }
+
+    // JSON mal escrito o con tipos incorrectos en el body
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, String>> manejarJsonInvalido(HttpMessageNotReadableException e) {
+        return error(HttpStatus.BAD_REQUEST, "El cuerpo de la peticiÃ³n no es un JSON vÃ¡lido.");
+    }
+
+    // Un id en la URL que no es nÃºmero (por ejemplo api/v1/rol/abc)
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, String>> manejarParametroInvalido(MethodArgumentTypeMismatchException e) {
+        return error(HttpStatus.BAD_REQUEST, "Un parÃ¡metro de la URL no tiene el formato correcto (se esperaba un nÃºmero).");
+    }
+
+    // Errores inesperados del propio cÃ³digo (por ejemplo un NullPointerException): 500 sin detalles internos
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<Map<String, String>> manejarInesperado(RuntimeException e) {
+        e.printStackTrace();
+        return error(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno del servidor.");
+    }
+
+    // Si el mensaje dice que algo no existe, es 404; cualquier otro error de datos es 400
+    private HttpStatus estadoSegunMensaje(String mensaje) {
+        if (mensaje != null && (mensaje.contains("no existe") || mensaje.contains("no estÃ¡ asignada"))) {
+            return HttpStatus.NOT_FOUND;
+        }
+        return HttpStatus.BAD_REQUEST;
+    }
+
+    private ResponseEntity<Map<String, String>> error(HttpStatus estado, String mensaje) {
+        return ResponseEntity.status(estado).body(Map.of("error", mensaje == null ? "Error desconocido." : mensaje));
+    }
+}
+=== MateriaController.java ===
+package app.utl.sistemaUTL.Controller;
+
+import app.utl.sistemaUTL.DAO.MateriaDAO;
+import app.utl.sistemaUTL.Model.Materia;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.sql.SQLException;
+import java.util.List;
+
+@RestController
+@RequestMapping(path = "api/v1/materias")
+public class MateriaController {
+
+    private final MateriaDAO dao = new MateriaDAO();
+
+    @GetMapping("")
+    public ResponseEntity<List<Materia>> getAll() throws SQLException {
+        return ResponseEntity.status(HttpStatus.OK).body(dao.listar());
+    }
+
+    @PostMapping("")
+    public ResponseEntity<Materia> create(@RequestBody Materia item) throws SQLException {
+        dao.crear(item);
+        return ResponseEntity.status(HttpStatus.CREATED).body(item);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Materia> update(@PathVariable int id, @RequestBody Materia item) throws SQLException {
+        item.setIdMateria(id);
+        dao.actualizar(item);
+        return ResponseEntity.status(HttpStatus.OK).body(item);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable int id) throws SQLException {
+        dao.eliminar(id);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+}
+=== ModalidadController.java ===
+package app.utl.sistemaUTL.Controller;
+
+import app.utl.sistemaUTL.DAO.ModalidadDAO;
+import app.utl.sistemaUTL.Model.Modalidad;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.sql.SQLException;
+import java.util.List;
+
+@RestController
+@RequestMapping(path = "api/v1/modalidades")
+public class ModalidadController {
+
+    private final ModalidadDAO dao = new ModalidadDAO();
+
+    @GetMapping("")
+    public ResponseEntity<List<Modalidad>> getAll() throws SQLException {
+        return ResponseEntity.status(HttpStatus.OK).body(dao.listar());
+    }
+}
+=== PeriodoEscolarController.java ===
+package app.utl.sistemaUTL.Controller;
+
+import app.utl.sistemaUTL.DAO.PeriodoEscolarDAO;
+import app.utl.sistemaUTL.Model.PeriodoEscolar;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.sql.SQLException;
+import java.util.List;
+
+@RestController
+@RequestMapping(path = "api/v1/periodos")
+public class PeriodoEscolarController {
+
+    private final PeriodoEscolarDAO dao = new PeriodoEscolarDAO();
+
+    @GetMapping("")
+    public ResponseEntity<List<PeriodoEscolar>> getAll() throws SQLException {
+        return ResponseEntity.status(HttpStatus.OK).body(dao.listar());
+    }
+
+    @PostMapping("")
+    public ResponseEntity<PeriodoEscolar> create(@RequestBody PeriodoEscolar item) throws SQLException {
+        dao.crear(item);
+        return ResponseEntity.status(HttpStatus.CREATED).body(item);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<PeriodoEscolar> update(@PathVariable int id, @RequestBody PeriodoEscolar item) throws SQLException {
+        item.setIdPeriodo(id);
+        dao.actualizar(item);
+        return ResponseEntity.status(HttpStatus.OK).body(item);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable int id) throws SQLException {
+        dao.eliminar(id);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+}
+=== PersonaController.java ===
+package app.utl.sistemaUTL.Controller;
+
+import app.utl.sistemaUTL.Model.Persona;
+import app.utl.sistemaUTL.Service.PersonaService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping(path = "api/v1/persona")
+public class PersonaController {
+
+    private final PersonaService service = new PersonaService();
+
+    // GET api/v1/persona -> lista los usuarios activos (nunca devuelve la contraseÃ±a)
+    @GetMapping("")
+    public ResponseEntity<List<Persona>> getAll() throws Exception {
+        return ResponseEntity.status(HttpStatus.OK).body(service.listar());
+    }
+
+    // GET api/v1/persona/3 -> un usuario por id
+    @GetMapping("/{id}")
+    public ResponseEntity<Persona> getById(@PathVariable int id) throws Exception {
+        return ResponseEntity.status(HttpStatus.OK).body(service.obtener(id));
+    }
+
+    // POST api/v1/persona
+    // body: {"correo": "alumno@utl.edu.mx", "contrasenia": "Clave1234", "idRol": 4, "idAlumno": 1}
+    // Solo UNO de idAspirante, idAlumno, idProfesor e idAdministrativo debe venir con valor.
+    // La contraseÃ±a viaja en texto en la peticiÃ³n, pero el Service la cifra antes de guardarla.
+    @PostMapping("")
+    public ResponseEntity<Map<String, String>> create(@RequestBody Persona p) throws Exception {
+        service.guardar(p.getCorreo(), p.getContrasenia(), p.getIdRol(),
+                p.getIdAspirante(), p.getIdAlumno(), p.getIdProfesor(), p.getIdAdministrativo());
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("mensaje", "Usuario creado correctamente."));
+    }
+
+    // PUT api/v1/persona/3  con el mismo body del POST pero sin contraseÃ±a
+    // (sirve tambiÃ©n para convertir un aspirante en alumno: idAlumno con valor, los demÃ¡s ids en null y el rol Alumno)
+    @PutMapping("/{id}")
+    public ResponseEntity<Map<String, String>> update(@PathVariable int id, @RequestBody Persona p) throws Exception {
+        service.actualizar(id, p.getCorreo(), p.getIdRol(),
+                p.getIdAspirante(), p.getIdAlumno(), p.getIdProfesor(), p.getIdAdministrativo());
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("mensaje", "Usuario actualizado correctamente."));
+    }
+
+    // PUT api/v1/persona/3/contrasenia  con body {"contrasenia": "NuevaClave456"}
+    @PutMapping("/{id}/contrasenia")
+    public ResponseEntity<Map<String, String>> changePassword(@PathVariable int id, @RequestBody Persona p) throws Exception {
+        service.cambiarContrasenia(id, p.getContrasenia());
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("mensaje", "ContraseÃ±a actualizada correctamente."));
+    }
+
+    // DELETE api/v1/persona/3 -> borrado lÃ³gico
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Map<String, String>> delete(@PathVariable int id) throws Exception {
+        service.eliminar(id);
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("mensaje", "Usuario eliminado correctamente."));
+    }
+}
+=== PlanEstudioController.java ===
+package app.utl.sistemaUTL.Controller;
+
+import app.utl.sistemaUTL.DAO.PlanEstudioDAO;
+import app.utl.sistemaUTL.Model.PlanEstudio;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.sql.SQLException;
+import java.util.List;
+
+@RestController
+@RequestMapping(path = "api/v1/planes-estudio")
+public class PlanEstudioController {
+
+    private final PlanEstudioDAO dao = new PlanEstudioDAO();
+
+    @GetMapping("")
+    public ResponseEntity<List<PlanEstudio>> getAll() throws SQLException {
+        return ResponseEntity.status(HttpStatus.OK).body(dao.listar());
+    }
+
+    @PostMapping("")
+    public ResponseEntity<PlanEstudio> create(@RequestBody PlanEstudio item) throws SQLException {
+        dao.crear(item);
+        return ResponseEntity.status(HttpStatus.CREATED).body(item);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<PlanEstudio> update(@PathVariable int id, @RequestBody PlanEstudio item) throws SQLException {
+        item.setIdPlanEstudio(id);
+        dao.actualizar(item);
+        return ResponseEntity.status(HttpStatus.OK).body(item);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable int id) throws SQLException {
+        dao.eliminar(id);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+}
+=== PlanMateriaController.java ===
+package app.utl.sistemaUTL.Controller;
+
+import app.utl.sistemaUTL.Model.PlanMateria;
+import app.utl.sistemaUTL.Service.PlanMateriaService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+// plan_materia no tiene un id propio: la llave es plan + materia,
+// por eso las rutas que apuntan a un registro llevan los dos ids.
+@RestController
+@RequestMapping(path = "api/v1/plan-materia")
+public class PlanMateriaController {
+
+    private final PlanMateriaService service = new PlanMateriaService();
+
+    // GET api/v1/plan-materia -> lista todas las asignaciones
+    @GetMapping("")
+    public ResponseEntity<List<PlanMateria>> getAll() throws Exception {
+        return ResponseEntity.status(HttpStatus.OK).body(service.listar());
+    }
+
+    // GET api/v1/plan-materia/1/5 -> la materia 5 dentro del plan 1
+    @GetMapping("/{idPlan}/{idMateria}")
+    public ResponseEntity<PlanMateria> getByIds(@PathVariable int idPlan, @PathVariable int idMateria) throws Exception {
+        return ResponseEntity.status(HttpStatus.OK).body(service.obtener(idPlan, idMateria));
+    }
+
+    // POST api/v1/plan-materia  con body {"idPlanEstudio": 1, "idMateria": 5, "cuatrimestre": 3}
+    @PostMapping("")
+    public ResponseEntity<Map<String, String>> create(@RequestBody PlanMateria pm) throws Exception {
+        service.guardar(pm.getIdPlanEstudio(), pm.getIdMateria(), pm.getCuatrimestre());
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("mensaje", "Materia asignada al plan correctamente."));
+    }
+
+    // PUT api/v1/plan-materia/1/5  con body {"cuatrimestre": 4}  (solo se puede cambiar el cuatrimestre)
+    @PutMapping("/{idPlan}/{idMateria}")
+    public ResponseEntity<Map<String, String>> update(@PathVariable int idPlan, @PathVariable int idMateria,
+                                                      @RequestBody PlanMateria pm) throws Exception {
+        service.actualizar(idPlan, idMateria, pm.getCuatrimestre());
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("mensaje", "Cuatrimestre actualizado correctamente."));
+    }
+
+    // DELETE api/v1/plan-materia/1/5 -> quita la materia del plan (borrado fÃ­sico)
+    @DeleteMapping("/{idPlan}/{idMateria}")
+    public ResponseEntity<Map<String, String>> delete(@PathVariable int idPlan, @PathVariable int idMateria) throws Exception {
+        service.eliminar(idPlan, idMateria);
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("mensaje", "Materia quitada del plan correctamente."));
+    }
+}
+=== RolController.java ===
+package app.utl.sistemaUTL.Controller;
+
+import app.utl.sistemaUTL.Model.Rol;
+import app.utl.sistemaUTL.Service.RolService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping(path = "api/v1/rol")
+public class RolController {
+
+    private final RolService service = new RolService();
+
+    // GET api/v1/rol -> lista los roles activos
+    @GetMapping("")
+    public ResponseEntity<List<Rol>> getAll() throws Exception {
+        return ResponseEntity.status(HttpStatus.OK).body(service.listar());
+    }
+
+    // GET api/v1/rol/3 -> un rol por id
+    @GetMapping("/{id}")
+    public ResponseEntity<Rol> getById(@PathVariable int id) throws Exception {
+        return ResponseEntity.status(HttpStatus.OK).body(service.obtener(id));
+    }
+
+    // POST api/v1/rol  con body {"nombreRol": "Coordinador"}
+    @PostMapping("")
+    public ResponseEntity<Map<String, String>> create(@RequestBody Rol rol) throws Exception {
+        service.guardar(rol.getNombreRol());
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("mensaje", "Rol creado correctamente."));
+    }
+
+    // PUT api/v1/rol/3  con body {"nombreRol": "Coordinador academico"}
+    @PutMapping("/{id}")
+    public ResponseEntity<Map<String, String>> update(@PathVariable int id, @RequestBody Rol rol) throws Exception {
+        service.actualizar(id, rol.getNombreRol());
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("mensaje", "Rol actualizado correctamente."));
+    }
+
+    // DELETE api/v1/rol/3 -> borrado lÃ³gico
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Map<String, String>> delete(@PathVariable int id) throws Exception {
+        service.eliminar(id);
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("mensaje", "Rol eliminado correctamente."));
+    }
+}
+=== AulaDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.db.ConexionMySQL;
+import app.utl.sistemaUTL.Model.Aula;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Acceso a datos de la tabla `aula`.
+ * Cada mÃ©todo llama a un procedimiento almacenado de MySQL (sp_aula_*),
+ * que es donde viven las validaciones (incluida la de que el edificio exista).
+ *
+ * Los errores de los procedimientos (SIGNAL) llegan como SQLException:
+ *   getMessage()  -> texto para mostrar al usuario
+ */
+public class AulaDAO {
+
+    /** Devuelve las aulas activas, ordenadas por edificio y nÃºmero. */
+    public List<Aula> listar() throws SQLException {
+        List<Aula> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_aula_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(new Aula(
+                        rs.getInt("id_aula"),
+                        rs.getString("numero_aula"),
+                        rs.getString("tipo_aula"),
+                        rs.getInt("id_edificio")));
+            }
+        }
+        return lista;
+    }
+
+    /** Busca un aula por id. Devuelve null si no existe o estÃ¡ inactiva. */
+    public Aula obtener(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_aula_obtener(?)}")) {
+            cs.setInt(1, id);
+            try (ResultSet rs = cs.executeQuery()) {
+                // Si el procedimiento no regresa filas, el aula no existe
+                if (rs.next()) {
+                    return new Aula(
+                            rs.getInt("id_aula"),
+                            rs.getString("numero_aula"),
+                            rs.getString("tipo_aula"),
+                            rs.getInt("id_edificio"));
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Inserta un aula nueva y devuelve el id que MySQL le asignÃ³. */
+    public int crear(Aula a) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_aula_crear(?, ?, ?)}")) {
+            cs.setString(1, a.getNumeroAula());
+            cs.setString(2, a.getTipoAula()); // si es null, MySQL recibe NULL
+            cs.setInt(3, a.getIdEdificio());
+            // El procedimiento termina con un SELECT del id, por eso se usa
+            // executeQuery y no execute
+            try (ResultSet rs = cs.executeQuery()) {
+                rs.next();
+                return rs.getInt("id_aula");
+            }
+        }
+    }
+
+    /** Cambia nÃºmero, tipo y edificio de un aula existente. */
+    public void actualizar(Aula a) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_aula_actualizar(?, ?, ?, ?)}")) {
+            cs.setInt(1, a.getIdAula());
+            cs.setString(2, a.getNumeroAula());
+            cs.setString(3, a.getTipoAula());
+            cs.setInt(4, a.getIdEdificio());
+            cs.execute();
+        }
+    }
+
+    /** Borrado lÃ³gico: el procedimiento pone activo = 0, no elimina la fila. */
+    public void eliminar(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_aula_eliminar(?)}")) {
+            cs.setInt(1, id);
+            cs.execute();
+        }
+    }
+}
+=== CampusDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.db.ConexionMySQL;
+import app.utl.sistemaUTL.Model.Campus;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class CampusDAO {
+    public List<Campus> listar() throws SQLException {
+        List<Campus> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_campus_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(new Campus(rs.getInt("id_campus"), rs.getString("nombre_campus")));
+            }
+        }
+        return lista;
+    }
+}
+=== CarreraDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.db.ConexionMySQL;
+import app.utl.sistemaUTL.Model.Carrera;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Acceso a datos de la tabla `carrera`.
+ * Cada mÃ©todo llama a un procedimiento almacenado de MySQL (sp_carrera_*),
+ * que es donde viven las validaciones (campus, modalidad y plan deben existir).
+ *
+ * Los errores de los procedimientos (SIGNAL) llegan como SQLException:
+ *   getMessage()  -> texto para mostrar al usuario
+ */
+public class CarreraDAO {
+
+    /** Devuelve las carreras activas, ordenadas por nombre. */
+    public List<Carrera> listar() throws SQLException {
+        List<Carrera> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_carrera_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(armar(rs));
+            }
+        }
+        return lista;
+    }
+
+    /** Busca una carrera por id. Devuelve null si no existe o estÃ¡ inactiva. */
+    public Carrera obtener(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_carrera_obtener(?)}")) {
+            cs.setInt(1, id);
+            try (ResultSet rs = cs.executeQuery()) {
+                // Si el procedimiento no regresa filas, la carrera no existe
+                if (rs.next()) {
+                    return armar(rs);
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Inserta una carrera nueva y devuelve el id que MySQL le asignÃ³. */
+    public int crear(Carrera c) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_carrera_crear(?, ?, ?, ?, ?)}")) {
+            cs.setString(1, c.getNombreCarrera());
+            cs.setBigDecimal(2, c.getDuracionAnios());
+            cs.setInt(3, c.getIdCampus());
+            cs.setInt(4, c.getIdModalidad());
+            asignarPlan(cs, 5, c.getIdPlanEstudio());
+            // El procedimiento termina con un SELECT del id, por eso se usa
+            // executeQuery y no execute
+            try (ResultSet rs = cs.executeQuery()) {
+                rs.next();
+                return rs.getInt("id_carrera");
+            }
+        }
+    }
+
+    /** Cambia los datos de una carrera existente. */
+    public void actualizar(Carrera c) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_carrera_actualizar(?, ?, ?, ?, ?, ?)}")) {
+            cs.setInt(1, c.getIdCarrera());
+            cs.setString(2, c.getNombreCarrera());
+            cs.setBigDecimal(3, c.getDuracionAnios());
+            cs.setInt(4, c.getIdCampus());
+            cs.setInt(5, c.getIdModalidad());
+            asignarPlan(cs, 6, c.getIdPlanEstudio());
+            cs.execute();
+        }
+    }
+
+    /** Borrado lÃ³gico: el procedimiento pone activo = 0, no elimina la fila. */
+    public void eliminar(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_carrera_eliminar(?)}")) {
+            cs.setInt(1, id);
+            cs.execute();
+        }
+    }
+
+    // El plan de estudio puede ser null: en ese caso se manda NULL a MySQL
+    private void asignarPlan(CallableStatement cs, int posicion, Integer idPlan) throws SQLException {
+        if (idPlan == null) {
+            cs.setNull(posicion, Types.INTEGER);
+        } else {
+            cs.setInt(posicion, idPlan);
+        }
+    }
+
+    // Convierte una fila del ResultSet en un objeto Carrera
+    private Carrera armar(ResultSet rs) throws SQLException {
+        int plan = rs.getInt("id_plan_estudio");
+        Integer idPlan = rs.wasNull() ? null : plan; // getInt devuelve 0 si era NULL, por eso se revisa wasNull
+        return new Carrera(
+                rs.getInt("id_carrera"),
+                rs.getString("nombre_carrera"),
+                rs.getBigDecimal("duracion_anios"),
+                rs.getInt("id_campus"),
+                rs.getInt("id_modalidad"),
+                idPlan);
+    }
+}
+=== ClaseDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.Model.Clase;
+import app.utl.sistemaUTL.db.ConexionMySQL;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ClaseDAO implements IOperacionesCrud<Clase> {
+
+    @Override
+    public int crear(Clase c) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_clase_crear(?, ?, ?)}")) {
+            cs.setInt(1, c.getIdGrupo());
+            cs.setInt(2, c.getIdMateria());
+            cs.setInt(3, c.getIdProfesor());
+
+            try (ResultSet rs = cs.executeQuery()) {
+                return rs.next() ? rs.getInt("id_clase") : 0;
+            }
+        }
+    }
+
+    @Override
+    public List<Clase> listar() throws SQLException {
+        List<Clase> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_clase_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(mapear(rs));
+            }
+        }
+        return lista;
+    }
+
+    @Override
+    public Clase obtenerPorId(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_clase_obtener(?)}")) {
+            cs.setInt(1, id);
+            try (ResultSet rs = cs.executeQuery()) {
+                return rs.next() ? mapear(rs) : null;
+            }
+        }
+    }
+
+    @Override
+    public void actualizar(Clase c) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_clase_actualizar(?, ?, ?, ?)}")) {
+            cs.setInt(1, c.getIdClase());
+            cs.setInt(2, c.getIdGrupo());
+            cs.setInt(3, c.getIdMateria());
+            cs.setInt(4, c.getIdProfesor());
+            cs.execute();
+        }
+    }
+
+    @Override
+    public void eliminar(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_clase_eliminar(?)}")) {
+            cs.setInt(1, id);
+            cs.execute();
+        }
+    }
+
+    private Clase mapear(ResultSet rs) throws SQLException {
+        return new Clase(
+                rs.getInt("id_clase"),
+                rs.getInt("id_grupo"),
+                rs.getInt("id_materia"),
+                rs.getInt("id_profesor")
+        );
+    }
+}
+=== CursoAdmisionDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.Model.CursoAdmision;
+import app.utl.sistemaUTL.db.ConexionMySQL;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class CursoAdmisionDAO implements IOperacionesCrud<CursoAdmision> {
+
+    @Override
+    public int crear(CursoAdmision c) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_curso_admision_crear(?, ?, ?, ?, ?, ?, ?)}")) {
+            cs.setString(1, c.getTipoCurso());
+            cs.setDate(2, c.getFechaInicio());
+            cs.setDate(3, c.getFechaFin());
+            cs.setInt(4, c.getIdMateria());
+            cs.setInt(5, c.getIdProfesor());
+            cs.setInt(6, c.getIdAula());
+            cs.setInt(7, c.getIdPeriodo());
+
+            try (ResultSet rs = cs.executeQuery()) {
+                return rs.next() ? rs.getInt("id_curso_admision") : 0;
+            }
+        }
+    }
+
+    @Override
+    public List<CursoAdmision> listar() throws SQLException {
+        List<CursoAdmision> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_curso_admision_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(mapear(rs));
+            }
+        }
+        return lista;
+    }
+
+    @Override
+    public CursoAdmision obtenerPorId(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_curso_admision_obtener(?)}")) {
+            cs.setInt(1, id);
+            try (ResultSet rs = cs.executeQuery()) {
+                return rs.next() ? mapear(rs) : null;
+            }
+        }
+    }
+
+    @Override
+    public void actualizar(CursoAdmision c) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_curso_admision_actualizar(?, ?, ?, ?, ?, ?, ?, ?)}")) {
+            cs.setInt(1, c.getIdCursoAdmision());
+            cs.setString(2, c.getTipoCurso());
+            cs.setDate(3, c.getFechaInicio());
+            cs.setDate(4, c.getFechaFin());
+            cs.setInt(5, c.getIdMateria());
+            cs.setInt(6, c.getIdProfesor());
+            cs.setInt(7, c.getIdAula());
+            cs.setInt(8, c.getIdPeriodo());
+            cs.execute();
+        }
+    }
+
+    @Override
+    public void eliminar(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_curso_admision_eliminar(?)}")) {
+            cs.setInt(1, id);
+            cs.execute();
+        }
+    }
+
+    private CursoAdmision mapear(ResultSet rs) throws SQLException {
+        return new CursoAdmision(
+                rs.getInt("id_curso_admision"),
+                rs.getString("tipo_curso"),
+                rs.getDate("fecha_inicio"),
+                rs.getDate("fecha_fin"),
+                rs.getInt("id_materia"),
+                rs.getInt("id_profesor"),
+                rs.getInt("id_aula"),
+                rs.getInt("id_periodo")
+        );
+    }
+}
+=== EdificioDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.db.ConexionMySQL;
+import app.utl.sistemaUTL.Model.Edificio;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Acceso a datos de la tabla `edificio`.
+ * Cada mÃ©todo llama a un procedimiento almacenado de MySQL (sp_edificio_*),
+ * que es donde viven las validaciones (incluida la de que el campus exista).
+ *
+ * Los errores de los procedimientos (SIGNAL) llegan como SQLException:
+ *   getMessage()  -> texto para mostrar al usuario
+ */
+public class EdificioDAO {
+
+    /** Devuelve los edificios activos, ordenados por campus y nombre. */
+    public List<Edificio> listar() throws SQLException {
+        List<Edificio> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_edificio_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(new Edificio(
+                        rs.getInt("id_edificio"),
+                        rs.getString("nombre"),
+                        rs.getString("tipo_edificio"),
+                        rs.getInt("id_campus")));
+            }
+        }
+        return lista;
+    }
+
+    /** Busca un edificio por id. Devuelve null si no existe o estÃ¡ inactivo. */
+    public Edificio obtener(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_edificio_obtener(?)}")) {
+            cs.setInt(1, id);
+            try (ResultSet rs = cs.executeQuery()) {
+                // Si el procedimiento no regresa filas, el edificio no existe
+                if (rs.next()) {
+                    return new Edificio(
+                            rs.getInt("id_edificio"),
+                            rs.getString("nombre"),
+                            rs.getString("tipo_edificio"),
+                            rs.getInt("id_campus"));
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Inserta un edificio nuevo y devuelve el id que MySQL le asignÃ³. */
+    public int crear(Edificio e) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_edificio_crear(?, ?, ?)}")) {
+            cs.setString(1, e.getNombre());
+            cs.setString(2, e.getTipoEdificio()); // si es null, MySQL recibe NULL
+            cs.setInt(3, e.getIdCampus());
+            // El procedimiento termina con un SELECT del id, por eso se usa
+            // executeQuery y no execute
+            try (ResultSet rs = cs.executeQuery()) {
+                rs.next();
+                return rs.getInt("id_edificio");
+            }
+        }
+    }
+
+    /** Cambia nombre, tipo y campus de un edificio existente. */
+    public void actualizar(Edificio e) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_edificio_actualizar(?, ?, ?, ?)}")) {
+            cs.setInt(1, e.getIdEdificio());
+            cs.setString(2, e.getNombre());
+            cs.setString(3, e.getTipoEdificio());
+            cs.setInt(4, e.getIdCampus());
+            cs.execute();
+        }
+    }
+
+    /** Borrado lÃ³gico: el procedimiento pone activo = 0, no elimina la fila. */
+    public void eliminar(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_edificio_eliminar(?)}")) {
+            cs.setInt(1, id);
+            cs.execute();
+        }
+    }
+}
+=== ExamenDiagnosticoDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.Model.ExamenDiagnostico;
+import app.utl.sistemaUTL.db.ConexionMySQL;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ExamenDiagnosticoDAO implements IOperacionesCrud<ExamenDiagnostico> {
+
+    @Override
+    public int crear(ExamenDiagnostico e) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_examen_diagnostico_crear(?, ?, ?, ?, ?, ?)}")) {
+            cs.setDate(1, e.getFechaExamen());
+            cs.setTime(2, e.getHoraInicio());
+            cs.setTime(3, e.getHoraFin());
+            cs.setBigDecimal(4, e.getCalificacion());
+            cs.setInt(5, e.getIdAspirante());
+            cs.setInt(6, e.getIdAula());
+
+            try (ResultSet rs = cs.executeQuery()) {
+                return rs.next() ? rs.getInt("id_diagnostico") : 0;
+            }
+        }
+    }
+
+    @Override
+    public List<ExamenDiagnostico> listar() throws SQLException {
+        List<ExamenDiagnostico> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_examen_diagnostico_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(mapear(rs));
+            }
+        }
+        return lista;
+    }
+
+    @Override
+    public ExamenDiagnostico obtenerPorId(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_examen_diagnostico_obtener(?)}")) {
+            cs.setInt(1, id);
+            try (ResultSet rs = cs.executeQuery()) {
+                return rs.next() ? mapear(rs) : null;
+            }
+        }
+    }
+
+    @Override
+    public void actualizar(ExamenDiagnostico e) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_examen_diagnostico_actualizar(?, ?, ?, ?, ?, ?)}")) {
+            cs.setInt(1, e.getIdDiagnostico());
+            cs.setDate(2, e.getFechaExamen());
+            cs.setTime(3, e.getHoraInicio());
+            cs.setTime(4, e.getHoraFin());
+            cs.setBigDecimal(5, e.getCalificacion());
+            cs.setInt(6, e.getIdAula());
+            cs.execute();
+        }
+    }
+
+    @Override
+    public void eliminar(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_examen_diagnostico_eliminar(?)}")) {
+            cs.setInt(1, id);
+            cs.execute();
+        }
+    }
+
+    private ExamenDiagnostico mapear(ResultSet rs) throws SQLException {
+        return new ExamenDiagnostico(
+                rs.getInt("id_diagnostico"),
+                rs.getDate("fecha_examen"),
+                rs.getTime("hora_inicio"),
+                rs.getTime("hora_fin"),
+                rs.getBigDecimal("calificacion"),
+                rs.getInt("id_aspirante"),
+                rs.getInt("id_aula")
+        );
+    }
+}
+=== ExpedInicialDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.Model.ExpedInicial;
+import app.utl.sistemaUTL.db.ConexionMySQL;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ExpedInicialDAO implements IOperacionesCrud<ExpedInicial> {
+
+    @Override
+    public int crear(ExpedInicial exp) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_exped_inicial_crear(?, ?, ?, ?, ?, ?)}")) {
+            cs.setBoolean(1, exp.isActaNacimiento());
+            cs.setBoolean(2, exp.isCurp());
+            cs.setBoolean(3, exp.isCertificadoBachillerato());
+            cs.setDate(4, exp.getFechaRevision());
+            cs.setInt(5, exp.getIdAspirante());
+            cs.setObject(6, exp.getIdAdministrativo(), Types.INTEGER);
+
+            try (ResultSet rs = cs.executeQuery()) {
+                return rs.next() ? rs.getInt("id_exped_inicial") : 0;
+            }
+        }
+    }
+
+    @Override
+    public List<ExpedInicial> listar() throws SQLException {
+        List<ExpedInicial> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_exped_inicial_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(mapear(rs));
+            }
+        }
+        return lista;
+    }
+
+    @Override
+    public ExpedInicial obtenerPorId(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_exped_inicial_obtener(?)}")) {
+            cs.setInt(1, id);
+            try (ResultSet rs = cs.executeQuery()) {
+                return rs.next() ? mapear(rs) : null;
+            }
+        }
+    }
+
+    @Override
+    public void actualizar(ExpedInicial exp) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_exped_inicial_actualizar(?, ?, ?, ?, ?, ?)}")) {
+            cs.setInt(1, exp.getIdExpedInicial());
+            cs.setBoolean(2, exp.isActaNacimiento());
+            cs.setBoolean(3, exp.isCurp());
+            cs.setBoolean(4, exp.isCertificadoBachillerato());
+            cs.setDate(5, exp.getFechaRevision());
+            cs.setObject(6, exp.getIdAdministrativo(), Types.INTEGER);
+            cs.execute();
+        }
+    }
+
+    @Override
+    public void eliminar(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_exped_inicial_eliminar(?)}")) {
+            cs.setInt(1, id);
+            cs.execute();
+        }
+    }
+
+    private ExpedInicial mapear(ResultSet rs) throws SQLException {
+        return new ExpedInicial(
+                rs.getInt("id_exped_inicial"),
+                rs.getBoolean("acta_nacimiento"),
+                rs.getBoolean("curp"),
+                rs.getBoolean("certificado_bachillerato"),
+                rs.getString("estatus"),
+                rs.getDate("fecha_revision"),
+                rs.getInt("id_aspirante"),
+                rs.getObject("id_administrativo", Integer.class)
+        );
+    }
+}
+=== GrupoDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.Model.Grupo;
+import app.utl.sistemaUTL.db.ConexionMySQL;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class GrupoDAO implements IOperacionesCrud<Grupo> {
+
+    @Override
+    public int crear(Grupo g) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_grupo_crear(?, ?, ?, ?)}")) {
+            cs.setString(1, g.getNombreGrupo());
+            cs.setInt(2, g.getCuatrimestre());
+            cs.setInt(3, g.getIdCarrera());
+            cs.setInt(4, g.getIdPeriodo());
+
+            try (ResultSet rs = cs.executeQuery()) {
+                return rs.next() ? rs.getInt("id_grupo") : 0;
+            }
+        }
+    }
+
+    @Override
+    public List<Grupo> listar() throws SQLException {
+        List<Grupo> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_grupo_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(mapear(rs));
+            }
+        }
+        return lista;
+    }
+
+    @Override
+    public Grupo obtenerPorId(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_grupo_obtener(?)}")) {
+            cs.setInt(1, id);
+            try (ResultSet rs = cs.executeQuery()) {
+                return rs.next() ? mapear(rs) : null;
+            }
+        }
+    }
+
+    @Override
+    public void actualizar(Grupo g) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_grupo_actualizar(?, ?, ?, ?, ?)}")) {
+            cs.setInt(1, g.getIdGrupo());
+            cs.setString(2, g.getNombreGrupo());
+            cs.setInt(3, g.getCuatrimestre());
+            cs.setInt(4, g.getIdCarrera());
+            cs.setInt(5, g.getIdPeriodo());
+            cs.execute();
+        }
+    }
+
+    @Override
+    public void eliminar(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_grupo_eliminar(?)}")) {
+            cs.setInt(1, id);
+            cs.execute();
+        }
+    }
+
+    private Grupo mapear(ResultSet rs) throws SQLException {
+        return new Grupo(
+                rs.getInt("id_grupo"),
+                rs.getString("nombre_grupo"),
+                rs.getInt("cuatrimestre"),
+                rs.getInt("id_carrera"),
+                rs.getInt("id_periodo")
+        );
+    }
+}
+=== GuiaEstudioDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.db.ConexionMySQL;
+import app.utl.sistemaUTL.Model.GuiaEstudio;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Acceso a datos de la tabla `guia_estudio`.
+ * Cada mÃ©todo llama a un procedimiento almacenado de MySQL (sp_guia_*),
+ * que es donde viven las validaciones.
+ *
+ * Los errores de los procedimientos (SIGNAL) llegan como SQLException:
+ *   getMessage()  -> texto para mostrar al usuario
+ */
+public class GuiaEstudioDAO {
+
+    /** Devuelve las guÃ­as activas, ordenadas por Ã¡rea y tema. */
+    public List<GuiaEstudio> listar() throws SQLException {
+        List<GuiaEstudio> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_guia_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(new GuiaEstudio(
+                        rs.getInt("id_guia_estudio"),
+                        rs.getString("area"),
+                        rs.getString("tema")));
+            }
+        }
+        return lista;
+    }
+
+    /** Busca una guÃ­a por id. Devuelve null si no existe o estÃ¡ inactiva. */
+    public GuiaEstudio obtener(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_guia_obtener(?)}")) {
+            cs.setInt(1, id);
+            try (ResultSet rs = cs.executeQuery()) {
+                // Si el procedimiento no regresa filas, la guÃ­a no existe
+                if (rs.next()) {
+                    return new GuiaEstudio(
+                            rs.getInt("id_guia_estudio"),
+                            rs.getString("area"),
+                            rs.getString("tema"));
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Inserta una guÃ­a nueva y devuelve el id que MySQL le asignÃ³. */
+    public int crear(GuiaEstudio g) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_guia_crear(?, ?)}")) {
+            cs.setString(1, g.getArea());
+            cs.setString(2, g.getTema());
+            // El procedimiento termina con un SELECT del id, por eso se usa
+            // executeQuery y no execute
+            try (ResultSet rs = cs.executeQuery()) {
+                rs.next();
+                return rs.getInt("id_guia_estudio");
+            }
+        }
+    }
+
+    /** Cambia el Ã¡rea y el tema de una guÃ­a existente. */
+    public void actualizar(GuiaEstudio g) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_guia_actualizar(?, ?, ?)}")) {
+            cs.setInt(1, g.getIdGuiaEstudio());
+            cs.setString(2, g.getArea());
+            cs.setString(3, g.getTema());
+            cs.execute();
+        }
+    }
+
+    /** Borrado lÃ³gico: el procedimiento pone activo = 0, no elimina la fila. */
+    public void eliminar(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_guia_eliminar(?)}")) {
+            cs.setInt(1, id);
+            cs.execute();
+        }
+    }
+}
+=== HorarioClaseDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.Model.HorarioClase;
+import app.utl.sistemaUTL.db.ConexionMySQL;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class HorarioClaseDAO implements IOperacionesCrud<HorarioClase> {
+
+    @Override
+    public int crear(HorarioClase h) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_horario_clase_crear(?, ?, ?, ?, ?)}")) {
+            cs.setInt(1, h.getIdClase());
+            cs.setInt(2, h.getIdAula());
+            cs.setString(3, h.getDiaSemana());
+            cs.setTime(4, h.getHoraInicio());
+            cs.setTime(5, h.getHoraFin());
+
+            try (ResultSet rs = cs.executeQuery()) {
+                return rs.next() ? rs.getInt("id_horario") : 0;
+            }
+        }
+    }
+
+    @Override
+    public List<HorarioClase> listar() throws SQLException {
+        List<HorarioClase> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_horario_clase_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(mapear(rs));
+            }
+        }
+        return lista;
+    }
+
+    @Override
+    public HorarioClase obtenerPorId(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_horario_clase_obtener(?)}")) {
+            cs.setInt(1, id);
+            try (ResultSet rs = cs.executeQuery()) {
+                return rs.next() ? mapear(rs) : null;
+            }
+        }
+    }
+
+    @Override
+    public void actualizar(HorarioClase h) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_horario_clase_actualizar(?, ?, ?, ?, ?, ?)}")) {
+            cs.setInt(1, h.getIdHorario());
+            cs.setInt(2, h.getIdClase());
+            cs.setInt(3, h.getIdAula());
+            cs.setString(4, h.getDiaSemana());
+            cs.setTime(5, h.getHoraInicio());
+            cs.setTime(6, h.getHoraFin());
+            cs.execute();
+        }
+    }
+
+    @Override
+    public void eliminar(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_horario_clase_eliminar(?)}")) {
+            cs.setInt(1, id);
+            cs.execute();
+        }
+    }
+
+    private HorarioClase mapear(ResultSet rs) throws SQLException {
+        return new HorarioClase(
+                rs.getInt("id_horario"),
+                rs.getInt("id_clase"),
+                rs.getInt("id_aula"),
+                rs.getString("dia_semana"),
+                rs.getTime("hora_inicio"),
+                rs.getTime("hora_fin")
+        );
+    }
+}
+=== IOperacionesCrud.java ===
+package app.utl.sistemaUTL.DAO;
+
+import java.sql.SQLException;
+
+public interface IOperacionesCrud<T> extends IOperacionesLectura<T> {
+    void actualizar(T entidad) throws SQLException;
+    void eliminar(int id) throws SQLException;
+}
+=== IOperacionesLectura.java ===
+package app.utl.sistemaUTL.DAO;
+
+import java.sql.SQLException;
+import java.util.List;
+
+public interface IOperacionesLectura<T> {
+    int crear(T entidad) throws SQLException;
+    List<T> listar() throws SQLException;
+    T obtenerPorId(int id) throws SQLException;
+}
+=== MateriaDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.db.ConexionMySQL;
+import app.utl.sistemaUTL.Model.Materia;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class MateriaDAO {
+    public void crear(Materia m) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_materia_crear(?, ?)}")) {
+            cs.setString(1, m.getNombreMateria());
+            cs.setString(2, m.getTipoMateria());
+            cs.execute();
+        }
+    }
+
+    public List<Materia> listar() throws SQLException {
+        List<Materia> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_materia_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(new Materia(rs.getInt("id_materia"), rs.getString("nombre_materia"), rs.getString("tipo_materia")));
+            }
+        }
+        return lista;
+    }
+
+    public void actualizar(Materia m) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_materia_actualizar(?, ?, ?)}")) {
+            cs.setInt(1, m.getIdMateria());
+            cs.setString(2, m.getNombreMateria());
+            cs.setString(3, m.getTipoMateria());
+            cs.execute();
+        }
+    }
+
+    public void eliminar(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_materia_eliminar(?)}")) {
+            cs.setInt(1, id);
+            cs.execute();
+        }
+    }
+}
+=== ModalidadDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.db.ConexionMySQL;
+import app.utl.sistemaUTL.Model.Modalidad;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ModalidadDAO {
+    public List<Modalidad> listar() throws SQLException {
+        List<Modalidad> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_modalidad_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(new Modalidad(rs.getInt("id_modalidad"), rs.getString("nombre_modalidad")));
+            }
+        }
+        return lista;
+    }
+}
+=== PagoDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.Model.Pago;
+import app.utl.sistemaUTL.db.ConexionMySQL;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class PagoDAO implements IOperacionesLectura<Pago> {
+
+    @Override
+    public int crear(Pago p) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_pago_crear(?, ?, ?, ?, ?, ?, ?, ?)}")) {
+            cs.setString(1, p.getTipoPago());
+            cs.setBigDecimal(2, p.getMonto());
+            cs.setString(3, p.getReferenciaBancaria());
+            cs.setString(4, p.getEstatus());
+            cs.setDate(5, p.getFechaPago());
+            cs.setInt(6, p.getIdAspirante());
+            cs.setObject(7, p.getIdGuiaEstudio(), Types.INTEGER);
+            cs.setObject(8, p.getIdCursoAdmision(), Types.INTEGER);
+
+            try (ResultSet rs = cs.executeQuery()) {
+                return rs.next() ? rs.getInt("id_pago") : 0;
+            }
+        }
+    }
+
+    @Override
+    public List<Pago> listar() throws SQLException {
+        List<Pago> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_pago_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(mapear(rs));
+            }
+        }
+        return lista;
+    }
+
+    @Override
+    public Pago obtenerPorId(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_pago_obtener(?)}")) {
+            cs.setInt(1, id);
+            try (ResultSet rs = cs.executeQuery()) {
+                return rs.next() ? mapear(rs) : null;
+            }
+        }
+    }
+
+    public void actualizarEstatus(int idPago, String estatus, Date fechaPago) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_pago_actualizar(?, ?, ?)}")) {
+            cs.setInt(1, idPago);
+            cs.setString(2, estatus);
+            cs.setDate(3, fechaPago);
+            cs.execute();
+        }
+    }
+
+    private Pago mapear(ResultSet rs) throws SQLException {
+        return new Pago(
+                rs.getInt("id_pago"),
+                rs.getString("tipo_pago"),
+                rs.getBigDecimal("monto"),
+                rs.getString("referencia_bancaria"),
+                rs.getString("estatus"),
+                rs.getDate("fecha_pago"),
+                rs.getInt("id_aspirante"),
+                rs.getObject("id_guia_estudio", Integer.class),
+                rs.getObject("id_curso_admision", Integer.class),
+                rs.getTimestamp("created_at")
+        );
+    }
+}
+=== PeriodoEscolarDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.db.ConexionMySQL;
+import app.utl.sistemaUTL.Model.PeriodoEscolar;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class PeriodoEscolarDAO {
+    public void crear(PeriodoEscolar p) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_periodo_crear(?, ?, ?)}")) {
+            cs.setString(1, p.getNombrePeriodo());
+            cs.setDate(2, p.getFechaInicio());
+            cs.setDate(3, p.getFechaFin());
+            cs.execute();
+        }
+    }
+
+    public List<PeriodoEscolar> listar() throws SQLException {
+        List<PeriodoEscolar> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_periodo_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(new PeriodoEscolar(rs.getInt("id_periodo"), rs.getString("nombre_periodo"), rs.getDate("fecha_inicio"), rs.getDate("fecha_fin")));
+            }
+        }
+        return lista;
+    }
+
+    public void actualizar(PeriodoEscolar p) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_periodo_actualizar(?, ?, ?, ?)}")) {
+            cs.setInt(1, p.getIdPeriodo());
+            cs.setString(2, p.getNombrePeriodo());
+            cs.setDate(3, p.getFechaInicio());
+            cs.setDate(4, p.getFechaFin());
+            cs.execute();
+        }
+    }
+
+    public void eliminar(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_periodo_eliminar(?)}")) {
+            cs.setInt(1, id);
+            cs.execute();
+        }
+    }
+}
+=== PersonaDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.db.ConexionMySQL;
+import app.utl.sistemaUTL.Model.Persona;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Acceso a datos de la tabla `persona`.
+ * Cada mÃ©todo llama a un procedimiento almacenado de MySQL (sp_persona_*),
+ * que es donde viven las validaciones (rol, persona ligada, duplicados).
+ *
+ * La contraseÃ±a que llega aquÃ­ ya viene cifrada desde el Service; este DOA
+ * nunca la lee de regreso (listar y obtener no la devuelven).
+ *
+ * Los errores de los procedimientos (SIGNAL) llegan como SQLException:
+ *   getMessage()  -> texto para mostrar al usuario
+ */
+public class PersonaDAO {
+
+    /** Devuelve los usuarios activos, ordenados por correo (sin contraseÃ±a). */
+    public List<Persona> listar() throws SQLException {
+        List<Persona> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_persona_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(armar(rs));
+            }
+        }
+        return lista;
+    }
+
+    /** Busca un usuario por id. Devuelve null si no existe o estÃ¡ inactivo. */
+    public Persona obtener(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_persona_obtener(?)}")) {
+            cs.setInt(1, id);
+            try (ResultSet rs = cs.executeQuery()) {
+                // Si el procedimiento no regresa filas, el usuario no existe
+                if (rs.next()) {
+                    return armar(rs);
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Inserta un usuario nuevo (con la contraseÃ±a ya cifrada) y devuelve su id. */
+    public int crear(Persona p) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_persona_crear(?, ?, ?, ?, ?, ?, ?)}")) {
+            cs.setString(1, p.getCorreo());
+            cs.setString(2, p.getContrasenia());
+            cs.setInt(3, p.getIdRol());
+            asignarIdONulo(cs, 4, p.getIdAspirante());
+            asignarIdONulo(cs, 5, p.getIdAlumno());
+            asignarIdONulo(cs, 6, p.getIdProfesor());
+            asignarIdONulo(cs, 7, p.getIdAdministrativo());
+            // El procedimiento termina con un SELECT del id, por eso se usa
+            // executeQuery y no execute
+            try (ResultSet rs = cs.executeQuery()) {
+                rs.next();
+                return rs.getInt("id_persona");
+            }
+        }
+    }
+
+    /** Cambia correo, rol y a quiÃ©n estÃ¡ ligado el usuario (no toca la contraseÃ±a). */
+    public void actualizar(Persona p) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_persona_actualizar(?, ?, ?, ?, ?, ?, ?)}")) {
+            cs.setInt(1, p.getIdPersona());
+            cs.setString(2, p.getCorreo());
+            cs.setInt(3, p.getIdRol());
+            asignarIdONulo(cs, 4, p.getIdAspirante());
+            asignarIdONulo(cs, 5, p.getIdAlumno());
+            asignarIdONulo(cs, 6, p.getIdProfesor());
+            asignarIdONulo(cs, 7, p.getIdAdministrativo());
+            cs.execute();
+        }
+    }
+
+    /** Guarda una contraseÃ±a nueva (ya cifrada) para el usuario. */
+    public void cambiarContrasenia(int id, String hash) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_persona_cambiar_contrasenia(?, ?)}")) {
+            cs.setInt(1, id);
+            cs.setString(2, hash);
+            cs.execute();
+        }
+    }
+
+    /** Borrado lÃ³gico: el procedimiento pone activo = 0, no elimina la fila. */
+    public void eliminar(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_persona_eliminar(?)}")) {
+            cs.setInt(1, id);
+            cs.execute();
+        }
+    }
+
+    // Los 4 ids de "a quiÃ©n estÃ¡ ligado" pueden ser null: en ese caso se manda NULL a MySQL
+    private void asignarIdONulo(CallableStatement cs, int posicion, Integer id) throws SQLException {
+        if (id == null) {
+            cs.setNull(posicion, Types.INTEGER);
+        } else {
+            cs.setInt(posicion, id);
+        }
+    }
+
+    // getInt devuelve 0 si la columna era NULL, por eso se revisa wasNull
+    private Integer leerIdONulo(ResultSet rs, String columna) throws SQLException {
+        int valor = rs.getInt(columna);
+        return rs.wasNull() ? null : valor;
+    }
+
+    // Convierte una fila del ResultSet en un objeto Persona (sin contraseÃ±a)
+    private Persona armar(ResultSet rs) throws SQLException {
+        Persona p = new Persona(
+                rs.getInt("id_persona"),
+                rs.getString("correo"),
+                null,
+                rs.getInt("id_rol"),
+                leerIdONulo(rs, "id_aspirante"),
+                leerIdONulo(rs, "id_alumno"),
+                leerIdONulo(rs, "id_profesor"),
+                leerIdONulo(rs, "id_administrativo"));
+        p.setUltimoAcceso(rs.getTimestamp("ultimo_acceso"));
+        return p;
+    }
+}
+=== PlanEstudioDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.db.ConexionMySQL;
+import app.utl.sistemaUTL.Model.PlanEstudio;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class PlanEstudioDAO {
+    public void crear(PlanEstudio pe) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_plan_crear(?, ?)}")) {
+            cs.setString(1, pe.getNombrePlan());
+            cs.setInt(2, pe.getAnio());
+            cs.execute();
+        }
+    }
+
+    public List<PlanEstudio> listar() throws SQLException {
+        List<PlanEstudio> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_plan_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(new PlanEstudio(rs.getInt("id_plan_estudio"), rs.getString("nombre_plan"), rs.getInt("anio")));
+            }
+        }
+        return lista;
+    }
+
+    public void actualizar(PlanEstudio pe) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_plan_actualizar(?, ?, ?)}")) {
+            cs.setInt(1, pe.getIdPlanEstudio());
+            cs.setString(2, pe.getNombrePlan());
+            cs.setInt(3, pe.getAnio());
+            cs.execute();
+        }
+    }
+
+    public void eliminar(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_plan_eliminar(?)}")) {
+            cs.setInt(1, id);
+            cs.execute();
+        }
+    }
+}
+=== PlanMateriaDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.db.ConexionMySQL;
+import app.utl.sistemaUTL.Model.PlanMateria;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Acceso a datos de la tabla `plan_materia`.
+ * Cada mÃ©todo llama a un procedimiento almacenado de MySQL (sp_plan_materia_*),
+ * que es donde viven las validaciones (el plan y la materia deben existir).
+ *
+ * A diferencia de otras tablas, esta no tiene un id propio: la llave es
+ * plan + materia, por eso casi todos los mÃ©todos reciben los dos ids.
+ *
+ * Los errores de los procedimientos (SIGNAL) llegan como SQLException:
+ *   getMessage()  -> texto para mostrar al usuario
+ */
+public class PlanMateriaDAO {
+
+    /** Devuelve todas las asignaciones activas, ordenadas por plan y cuatrimestre. */
+    public List<PlanMateria> listar() throws SQLException {
+        List<PlanMateria> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_plan_materia_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(armar(rs));
+            }
+        }
+        return lista;
+    }
+
+    /** Busca una asignaciÃ³n por plan y materia. Devuelve null si no existe. */
+    public PlanMateria obtener(int idPlan, int idMateria) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_plan_materia_obtener(?, ?)}")) {
+            cs.setInt(1, idPlan);
+            cs.setInt(2, idMateria);
+            try (ResultSet rs = cs.executeQuery()) {
+                // Si el procedimiento no regresa filas, la asignaciÃ³n no existe
+                if (rs.next()) {
+                    return armar(rs);
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Asigna una materia a un plan en un cuatrimestre. No devuelve id porque la tabla no tiene. */
+    public void crear(PlanMateria pm) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_plan_materia_crear(?, ?, ?)}")) {
+            cs.setInt(1, pm.getIdPlanEstudio());
+            cs.setInt(2, pm.getIdMateria());
+            cs.setInt(3, pm.getCuatrimestre());
+            cs.execute();
+        }
+    }
+
+    /** Cambia el cuatrimestre de una asignaciÃ³n existente (plan y materia no se pueden cambiar). */
+    public void actualizar(PlanMateria pm) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_plan_materia_actualizar(?, ?, ?)}")) {
+            cs.setInt(1, pm.getIdPlanEstudio());
+            cs.setInt(2, pm.getIdMateria());
+            cs.setInt(3, pm.getCuatrimestre());
+            cs.execute();
+        }
+    }
+
+    /** Quita la materia del plan. AquÃ­ el borrado es fÃ­sico: la tabla no tiene columna activo. */
+    public void eliminar(int idPlan, int idMateria) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_plan_materia_eliminar(?, ?)}")) {
+            cs.setInt(1, idPlan);
+            cs.setInt(2, idMateria);
+            cs.execute();
+        }
+    }
+
+    // Convierte una fila del ResultSet (ya con los nombres del JOIN) en un PlanMateria
+    private PlanMateria armar(ResultSet rs) throws SQLException {
+        return new PlanMateria(
+                rs.getInt("id_plan_estudio"),
+                rs.getString("nombre_plan"),
+                rs.getInt("id_materia"),
+                rs.getString("nombre_materia"),
+                rs.getInt("cuatrimestre"));
+    }
+}
+=== RolDAO.java ===
+package app.utl.sistemaUTL.DAO;
+
+import app.utl.sistemaUTL.db.ConexionMySQL;
+import app.utl.sistemaUTL.Model.Rol;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Acceso a datos de la tabla `rol`.
+ * Cada mÃ©todo llama a un procedimiento almacenado de MySQL (sp_rol_*),
+ * que es donde viven las validaciones.
+ *
+ * Los errores de los procedimientos (SIGNAL) llegan como SQLException:
+ *   getMessage()  -> texto para mostrar al usuario
+ *   getSQLState() -> 45400 (dato invÃ¡lido), 45404 (no existe), 45409 (duplicado)
+ */
+public class RolDAO {
+
+    /** Devuelve los roles activos, ordenados por nombre. */
+    public List<Rol> listar() throws SQLException {
+        List<Rol> lista = new ArrayList<>();
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_rol_listar()}");
+             ResultSet rs = cs.executeQuery()) {
+            while (rs.next()) {
+                lista.add(new Rol(rs.getInt("id_rol"), rs.getString("nombre_rol")));
+            }
+        }
+        return lista;
+    }
+
+    /** Busca un rol por id. Devuelve null si no existe o estÃ¡ inactivo. */
+    public Rol obtener(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_rol_obtener(?)}")) {
+            cs.setInt(1, id);
+            try (ResultSet rs = cs.executeQuery()) {
+                // Si el procedimiento no regresa filas, el rol no existe
+                if (rs.next()) {
+                    return new Rol(rs.getInt("id_rol"), rs.getString("nombre_rol"));
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Inserta un rol nuevo y devuelve el id que MySQL le asignÃ³. */
+    public int crear(Rol r) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_rol_crear(?)}")) {
+            cs.setString(1, r.getNombreRol());
+            // El procedimiento termina con un SELECT del id, por eso se usa
+            // executeQuery y no execute
+            try (ResultSet rs = cs.executeQuery()) {
+                rs.next();
+                return rs.getInt("id_rol");
+            }
+        }
+    }
+
+    /** Cambia el nombre de un rol existente. */
+    public void actualizar(Rol r) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_rol_actualizar(?, ?)}")) {
+            cs.setInt(1, r.getIdRol());
+            cs.setString(2, r.getNombreRol());
+            cs.execute();
+        }
+    }
+
+    /** Borrado lÃ³gico: el procedimiento pone activo = 0, no elimina la fila. */
+    public void eliminar(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_rol_desactivar(?)}")) {
+            cs.setInt(1, id);
+            cs.execute();
+        }
+    }
+}
+=== ConexionMySQL.java ===
+package app.utl.sistemaUTL.db;
+
+
+import java.io.InputStream;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Properties;
+
+public class ConexionMySQL {
+    private static final Properties props = new Properties();
+
+    static {
+        try (InputStream input = ConexionMySQL.class.getClassLoader().getResourceAsStream("application.properties")) {
+            if (input == null) {
+                throw new RuntimeException("No se encontrÃ³ el archivo application.properties en resources/src.");
+            }
+            props.load(input);
+        } catch (Exception e) {
+            throw new RuntimeException("Error al leer application.properties: " + e.getMessage(), e);
+        }
+    }
+
+    public static Connection getConnection() throws SQLException {
+        return DriverManager.getConnection(
+                props.getProperty("db.url"),
+                props.getProperty("db.user"),
+                props.getProperty("db.password")
+        );
+    }
+}
+=== Aula.java ===
+package app.utl.sistemaUTL.Model;
+
+// Modelo de la tabla `aula`: un salÃ³n, laboratorio o auditorio que pertenece
+// a un edificio (por ejemplo, el aula "A-101" del edificio 1).
+// Solo guarda datos; no tiene lÃ³gica.
+
+public class Aula {
+    private int idAula;
+    private String numeroAula;
+    private String tipoAula; // Salon, Laboratorio de computo o Auditorio (puede ser null)
+    private int idEdificio;
+
+    public Aula() {}
+    public Aula(int idAula, String numeroAula, String tipoAula, int idEdificio) {
+        this.idAula = idAula;
+        this.numeroAula = numeroAula;
+        this.tipoAula = tipoAula;
+        this.idEdificio = idEdificio;
+    }
+
+    public int getIdAula() { return idAula; }
+    public void setIdAula(int idAula) { this.idAula = idAula; }
+    public String getNumeroAula() { return numeroAula; }
+    public void setNumeroAula(String numeroAula) { this.numeroAula = numeroAula; }
+    public String getTipoAula() { return tipoAula; }
+    public void setTipoAula(String tipoAula) { this.tipoAula = tipoAula; }
+    public int getIdEdificio() { return idEdificio; }
+    public void setIdEdificio(int idEdificio) { this.idEdificio = idEdificio; }
+
+    // Formato "1 - A-101 (Salon) - edificio 1", Ãºtil para imprimir o llenar listas
+    @Override
+    public String toString() {
+        return idAula + " - " + numeroAula + " (" + (tipoAula == null ? "sin tipo" : tipoAula) + ") - edificio " + idEdificio;
+    }
+}
+=== Campus.java ===
+package app.utl.sistemaUTL.Model;
+
+public class Campus {
+    private int idCampus;
+    private String nombreCampus;
+
+    public Campus() {}
+    public Campus(int idCampus, String nombreCampus) {
+        this.idCampus = idCampus;
+        this.nombreCampus = nombreCampus;
+    }
+
+    public int getIdCampus() { return idCampus; }
+    public void setIdCampus(int idCampus) { this.idCampus = idCampus; }
+    public String getNombreCampus() { return nombreCampus; }
+    public void setNombreCampus(String nombreCampus) { this.nombreCampus = nombreCampus; }
+
+    @Override
+    public String toString() { return idCampus + " - " + nombreCampus; }
+}
+=== Carrera.java ===
+package app.utl.sistemaUTL.Model;
+
+import java.math.BigDecimal;
+
+// Modelo de la tabla `carrera`: una carrera que se imparte en un campus y en
+// una modalidad (por ejemplo, "TSU en Desarrollo de Software" en el Campus
+// Central, modalidad Presencial). El plan de estudio es opcional.
+// Solo guarda datos; no tiene lÃ³gica.
+
+public class Carrera {
+    private int idCarrera;
+    private String nombreCarrera;
+    private BigDecimal duracionAnios; // Ej: 2.0 (TSU), 3.8 (Ing)
+    private int idCampus;
+    private int idModalidad;
+    private Integer idPlanEstudio; // Integer y no int porque puede ser null
+
+    public Carrera() {}
+    public Carrera(int idCarrera, String nombreCarrera, BigDecimal duracionAnios,
+                   int idCampus, int idModalidad, Integer idPlanEstudio) {
+        this.idCarrera = idCarrera;
+        this.nombreCarrera = nombreCarrera;
+        this.duracionAnios = duracionAnios;
+        this.idCampus = idCampus;
+        this.idModalidad = idModalidad;
+        this.idPlanEstudio = idPlanEstudio;
+    }
+
+    public int getIdCarrera() { return idCarrera; }
+    public void setIdCarrera(int idCarrera) { this.idCarrera = idCarrera; }
+    public String getNombreCarrera() { return nombreCarrera; }
+    public void setNombreCarrera(String nombreCarrera) { this.nombreCarrera = nombreCarrera; }
+    public BigDecimal getDuracionAnios() { return duracionAnios; }
+    public void setDuracionAnios(BigDecimal duracionAnios) { this.duracionAnios = duracionAnios; }
+    public int getIdCampus() { return idCampus; }
+    public void setIdCampus(int idCampus) { this.idCampus = idCampus; }
+    public int getIdModalidad() { return idModalidad; }
+    public void setIdModalidad(int idModalidad) { this.idModalidad = idModalidad; }
+    public Integer getIdPlanEstudio() { return idPlanEstudio; }
+    public void setIdPlanEstudio(Integer idPlanEstudio) { this.idPlanEstudio = idPlanEstudio; }
+
+    // Formato "1 - TSU en Software (2.0 aÃ±os) - campus 1, modalidad 1, plan 3"
+    @Override
+    public String toString() {
+        return idCarrera + " - " + nombreCarrera + " (" + duracionAnios + " aÃ±os) - campus " + idCampus
+                + ", modalidad " + idModalidad + ", plan " + (idPlanEstudio == null ? "sin plan" : idPlanEstudio);
+    }
+}
+=== Clase.java ===
+package app.utl.sistemaUTL.Model;
+
+public class Clase {
+    private int idClase;
+    private int idGrupo;
+    private int idMateria;
+    private int idProfesor;
+
+    public Clase() {}
+
+    public Clase(int idClase, int idGrupo, int idMateria, int idProfesor) {
+        this.idClase = idClase;
+        this.idGrupo = idGrupo;
+        this.idMateria = idMateria;
+        this.idProfesor = idProfesor;
+    }
+
+    public int getIdClase() { return idClase; }
+    public void setIdClase(int idClase) { this.idClase = idClase; }
+
+    public int getIdGrupo() { return idGrupo; }
+    public void setIdGrupo(int idGrupo) { this.idGrupo = idGrupo; }
+
+    public int getIdMateria() { return idMateria; }
+    public void setIdMateria(int idMateria) { this.idMateria = idMateria; }
+
+    public int getIdProfesor() { return idProfesor; }
+    public void setIdProfesor(int idProfesor) { this.idProfesor = idProfesor; }
+
+    @Override
+    public String toString() {
+        return "Clase #" + idClase + " (Grupo " + idGrupo + ")";
+    }
+}
+=== CursoAdmision.java ===
+package app.utl.sistemaUTL.Model;
+
+import java.sql.Date;
+
+public class CursoAdmision {
+    private int idCursoAdmision;
+    private String tipoCurso;
+    private Date fechaInicio;
+    private Date fechaFin;
+    private int idMateria;
+    private int idProfesor;
+    private int idAula;
+    private int idPeriodo;
+
+    public CursoAdmision() {}
+
+    public CursoAdmision(int idCursoAdmision, String tipoCurso, Date fechaInicio, Date fechaFin,
+                         int idMateria, int idProfesor, int idAula, int idPeriodo) {
+        this.idCursoAdmision = idCursoAdmision;
+        this.tipoCurso = tipoCurso;
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
+        this.idMateria = idMateria;
+        this.idProfesor = idProfesor;
+        this.idAula = idAula;
+        this.idPeriodo = idPeriodo;
+    }
+
+    public int getIdCursoAdmision() { return idCursoAdmision; }
+    public void setIdCursoAdmision(int idCursoAdmision) { this.idCursoAdmision = idCursoAdmision; }
+
+    public String getTipoCurso() { return tipoCurso; }
+    public void setTipoCurso(String tipoCurso) { this.tipoCurso = tipoCurso; }
+
+    public Date getFechaInicio() { return fechaInicio; }
+    public void setFechaInicio(Date fechaInicio) { this.fechaInicio = fechaInicio; }
+
+    public Date getFechaFin() { return fechaFin; }
+    public void setFechaFin(Date fechaFin) { this.fechaFin = fechaFin; }
+
+    public int getIdMateria() { return idMateria; }
+    public void setIdMateria(int idMateria) { this.idMateria = idMateria; }
+
+    public int getIdProfesor() { return idProfesor; }
+    public void setIdProfesor(int idProfesor) { this.idProfesor = idProfesor; }
+
+    public int getIdAula() { return idAula; }
+    public void setIdAula(int idAula) { this.idAula = idAula; }
+
+    public int getIdPeriodo() { return idPeriodo; }
+    public void setIdPeriodo(int idPeriodo) { this.idPeriodo = idPeriodo; }
+
+    @Override
+    public String toString() {
+        return tipoCurso + " (" + fechaInicio + " a " + fechaFin + ")";
+    }
+}
+=== Edificio.java ===
+package app.utl.sistemaUTL.Model;
+
+// Modelo de la tabla `edificio`: un edificio que pertenece a un campus
+// (por ejemplo "Edificio A" de tipo Docencia en el Campus Central).
+// Solo guarda datos; no tiene lÃ³gica.
+
+public class Edificio {
+    private int idEdificio;
+    private String nombre;
+    private String tipoEdificio; // Docencia, Laboratorios o Administrativo (puede ser null)
+    private int idCampus;
+
+    public Edificio() {}
+    public Edificio(int idEdificio, String nombre, String tipoEdificio, int idCampus) {
+        this.idEdificio = idEdificio;
+        this.nombre = nombre;
+        this.tipoEdificio = tipoEdificio;
+        this.idCampus = idCampus;
+    }
+
+    public int getIdEdificio() { return idEdificio; }
+    public void setIdEdificio(int idEdificio) { this.idEdificio = idEdificio; }
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+    public String getTipoEdificio() { return tipoEdificio; }
+    public void setTipoEdificio(String tipoEdificio) { this.tipoEdificio = tipoEdificio; }
+    public int getIdCampus() { return idCampus; }
+    public void setIdCampus(int idCampus) { this.idCampus = idCampus; }
+
+    // Formato "1 - Edificio A (Docencia) - campus 1", Ãºtil para imprimir o llenar listas
+    @Override
+    public String toString() {
+        return idEdificio + " - " + nombre + " (" + (tipoEdificio == null ? "sin tipo" : tipoEdificio) + ") - campus " + idCampus;
+    }
+}
+=== ExamenDiagnostico.java ===
+package app.utl.sistemaUTL.Model;
+
+import java.math.BigDecimal;
+import java.sql.Date;
+import java.sql.Time;
+
+public class ExamenDiagnostico {
+    private int idDiagnostico;
+    private Date fechaExamen;
+    private Time horaInicio;
+    private Time horaFin;
+    private BigDecimal calificacion;
+    private int idAspirante;
+    private int idAula;
+
+    public ExamenDiagnostico() {}
+
+    public ExamenDiagnostico(int idDiagnostico, Date fechaExamen, Time horaInicio, Time horaFin,
+                             BigDecimal calificacion, int idAspirante, int idAula) {
+        this.idDiagnostico = idDiagnostico;
+        this.fechaExamen = fechaExamen;
+        this.horaInicio = horaInicio;
+        this.horaFin = horaFin;
+        this.calificacion = calificacion;
+        this.idAspirante = idAspirante;
+        this.idAula = idAula;
+    }
+
+    public int getIdDiagnostico() { return idDiagnostico; }
+    public void setIdDiagnostico(int idDiagnostico) { this.idDiagnostico = idDiagnostico; }
+
+    public Date getFechaExamen() { return fechaExamen; }
+    public void setFechaExamen(Date fechaExamen) { this.fechaExamen = fechaExamen; }
+
+    public Time getHoraInicio() { return horaInicio; }
+    public void setHoraInicio(Time horaInicio) { this.horaInicio = horaInicio; }
+
+    public Time getHoraFin() { return horaFin; }
+    public void setHoraFin(Time horaFin) { this.horaFin = horaFin; }
+
+    public BigDecimal getCalificacion() { return calificacion; }
+    public void setCalificacion(BigDecimal calificacion) { this.calificacion = calificacion; }
+
+    public int getIdAspirante() { return idAspirante; }
+    public void setIdAspirante(int idAspirante) { this.idAspirante = idAspirante; }
+
+    public int getIdAula() { return idAula; }
+    public void setIdAula(int idAula) { this.idAula = idAula; }
+
+    @Override
+    public String toString() {
+        return "Examen " + fechaExamen + " (" + horaInicio + " a " + horaFin + ")";
+    }
+}
+=== ExpedInicial.java ===
+package app.utl.sistemaUTL.Model;
+
+import java.sql.Date;
+
+public class ExpedInicial {
+    private int idExpedInicial;
+    private boolean actaNacimiento;
+    private boolean curp;
+    private boolean certificadoBachillerato;
+    private String estatus;
+    private Date fechaRevision;
+    private int idAspirante;
+    private Integer idAdministrativo;
+
+    public ExpedInicial() {}
+
+    public ExpedInicial(int idExpedInicial, boolean actaNacimiento, boolean curp, boolean certificadoBachillerato,
+                        String estatus, Date fechaRevision, int idAspirante, Integer idAdministrativo) {
+        this.idExpedInicial = idExpedInicial;
+        this.actaNacimiento = actaNacimiento;
+        this.curp = curp;
+        this.certificadoBachillerato = certificadoBachillerato;
+        this.estatus = estatus;
+        this.fechaRevision = fechaRevision;
+        this.idAspirante = idAspirante;
+        this.idAdministrativo = idAdministrativo;
+    }
+
+    public int getIdExpedInicial() { return idExpedInicial; }
+    public void setIdExpedInicial(int idExpedInicial) { this.idExpedInicial = idExpedInicial; }
+
+    public boolean isActaNacimiento() { return actaNacimiento; }
+    public void setActaNacimiento(boolean actaNacimiento) { this.actaNacimiento = actaNacimiento; }
+
+    public boolean isCurp() { return curp; }
+    public void setCurp(boolean curp) { this.curp = curp; }
+
+    public boolean isCertificadoBachillerato() { return certificadoBachillerato; }
+    public void setCertificadoBachillerato(boolean certificadoBachillerato) { this.certificadoBachillerato = certificadoBachillerato; }
+
+    public String getEstatus() { return estatus; }
+    public void setEstatus(String estatus) { this.estatus = estatus; }
+
+    public Date getFechaRevision() { return fechaRevision; }
+    public void setFechaRevision(Date fechaRevision) { this.fechaRevision = fechaRevision; }
+
+    public int getIdAspirante() { return idAspirante; }
+    public void setIdAspirante(int idAspirante) { this.idAspirante = idAspirante; }
+
+    public Integer getIdAdministrativo() { return idAdministrativo; }
+    public void setIdAdministrativo(Integer idAdministrativo) { this.idAdministrativo = idAdministrativo; }
+
+    @Override
+    public String toString() {
+        return "Expediente #" + idExpedInicial + " (" + estatus + ")";
+    }
+}
+=== Grupo.java ===
+package app.utl.sistemaUTL.Model;
+
+public class Grupo {
+    private int idGrupo;
+    private String nombreGrupo;
+    private int cuatrimestre;
+    private int idCarrera;
+    private int idPeriodo;
+
+    public Grupo() {}
+
+    public Grupo(int idGrupo, String nombreGrupo, int cuatrimestre, int idCarrera, int idPeriodo) {
+        this.idGrupo = idGrupo;
+        this.nombreGrupo = nombreGrupo;
+        this.cuatrimestre = cuatrimestre;
+        this.idCarrera = idCarrera;
+        this.idPeriodo = idPeriodo;
+    }
+
+    public int getIdGrupo() { return idGrupo; }
+    public void setIdGrupo(int idGrupo) { this.idGrupo = idGrupo; }
+
+    public String getNombreGrupo() { return nombreGrupo; }
+    public void setNombreGrupo(String nombreGrupo) { this.nombreGrupo = nombreGrupo; }
+
+    public int getCuatrimestre() { return cuatrimestre; }
+    public void setCuatrimestre(int cuatrimestre) { this.cuatrimestre = cuatrimestre; }
+
+    public int getIdCarrera() { return idCarrera; }
+    public void setIdCarrera(int idCarrera) { this.idCarrera = idCarrera; }
+
+    public int getIdPeriodo() { return idPeriodo; }
+    public void setIdPeriodo(int idPeriodo) { this.idPeriodo = idPeriodo; }
+
+    @Override
+    public String toString() {
+        return nombreGrupo + " (Cuatrimestre " + cuatrimestre + ")";
+    }
+}
+=== GuiaEstudio.java ===
+package app.utl.sistemaUTL.Model;
+
+// Modelo de la tabla `guia_estudio`: un tema de estudio de un Ã¡rea
+// (por ejemplo, Ã¡rea "MatemÃ¡ticas", tema "Ecuaciones de primer grado").
+// Solo guarda datos; no tiene lÃ³gica.
+
+public class GuiaEstudio {
+    private int idGuiaEstudio;
+    private String area;
+    private String tema;
+
+    public GuiaEstudio() {}
+    public GuiaEstudio(int idGuiaEstudio, String area, String tema) {
+        this.idGuiaEstudio = idGuiaEstudio;
+        this.area = area;
+        this.tema = tema;
+    }
+
+    public int getIdGuiaEstudio() { return idGuiaEstudio; }
+    public void setIdGuiaEstudio(int idGuiaEstudio) { this.idGuiaEstudio = idGuiaEstudio; }
+    public String getArea() { return area; }
+    public void setArea(String area) { this.area = area; }
+    public String getTema() { return tema; }
+    public void setTema(String tema) { this.tema = tema; }
+
+    // Formato "1 - MatemÃ¡ticas: Ecuaciones de primer grado", Ãºtil para imprimir o llenar listas
+    @Override
+    public String toString() { return idGuiaEstudio + " - " + area + ": " + tema; }
+}
+=== HorarioClase.java ===
+package app.utl.sistemaUTL.Model;
+
+import java.sql.Time;
+
+public class HorarioClase {
+    private int idHorario;
+    private int idClase;
+    private int idAula;
+    private String diaSemana;
+    private Time horaInicio;
+    private Time horaFin;
+
+    public HorarioClase() {}
+
+    public HorarioClase(int idHorario, int idClase, int idAula, String diaSemana,
+                        Time horaInicio, Time horaFin) {
+        this.idHorario = idHorario;
+        this.idClase = idClase;
+        this.idAula = idAula;
+        this.diaSemana = diaSemana;
+        this.horaInicio = horaInicio;
+        this.horaFin = horaFin;
+    }
+
+    public int getIdHorario() { return idHorario; }
+    public void setIdHorario(int idHorario) { this.idHorario = idHorario; }
+
+    public int getIdClase() { return idClase; }
+    public void setIdClase(int idClase) { this.idClase = idClase; }
+
+    public int getIdAula() { return idAula; }
+    public void setIdAula(int idAula) { this.idAula = idAula; }
+
+    public String getDiaSemana() { return diaSemana; }
+    public void setDiaSemana(String diaSemana) { this.diaSemana = diaSemana; }
+
+    public Time getHoraInicio() { return horaInicio; }
+    public void setHoraInicio(Time horaInicio) { this.horaInicio = horaInicio; }
+
+    public Time getHoraFin() { return horaFin; }
+    public void setHoraFin(Time horaFin) { this.horaFin = horaFin; }
+
+    @Override
+    public String toString() {
+        return diaSemana + " (" + horaInicio + " a " + horaFin + ")";
+    }
+}
+=== Materia.java ===
+package app.utl.sistemaUTL.Model;
+
+public class Materia {
+    private int idMateria;
+    private String nombreMateria;
+    private String tipoMateria;
+
+    public Materia() {}
+    public Materia(int idMateria, String nombreMateria, String tipoMateria) {
+        this.idMateria = idMateria;
+        this.nombreMateria = nombreMateria;
+        this.tipoMateria = tipoMateria;
+    }
+
+    public int getIdMateria() { return idMateria; }
+    public void setIdMateria(int idMateria) { this.idMateria = idMateria; }
+    public String getNombreMateria() { return nombreMateria; }
+    public void setNombreMateria(String nombreMateria) { this.nombreMateria = nombreMateria; }
+    public String getTipoMateria() { return tipoMateria; }
+    public void setTipoMateria(String tipoMateria) { this.tipoMateria = tipoMateria; }
+
+    @Override
+    public String toString() { return idMateria + " - " + nombreMateria + " [" + (tipoMateria != null ? tipoMateria : "Sin tipo") + "]"; }
+}
+=== Modalidad.java ===
+package app.utl.sistemaUTL.Model;
+
+public class Modalidad {
+    private int idModalidad;
+    private String nombreModalidad;
+
+    public Modalidad() {}
+    public Modalidad(int idModalidad, String nombreModalidad) {
+        this.idModalidad = idModalidad;
+        this.nombreModalidad = nombreModalidad;
+    }
+
+    public int getIdModalidad() { return idModalidad; }
+    public void setIdModalidad(int idModalidad) { this.idModalidad = idModalidad; }
+    public String getNombreModalidad() { return nombreModalidad; }
+    public void setNombreModalidad(String nombreModalidad) { this.nombreModalidad = nombreModalidad; }
+
+    @Override
+    public String toString() { return idModalidad + " - " + nombreModalidad; }
+}
+=== Pago.java ===
+package app.utl.sistemaUTL.Model;
+
+import java.math.BigDecimal;
+import java.sql.Date;
+import java.sql.Timestamp;
+
+public class Pago {
+    private int idPago;
+    private String tipoPago;
+    private BigDecimal monto;
+    private String referenciaBancaria;
+    private String estatus;
+    private Date fechaPago;
+    private int idAspirante;
+    private Integer idGuiaEstudio;
+    private Integer idCursoAdmision;
+    private Timestamp createdAt;
+
+    public Pago() {}
+
+    public Pago(int idPago, String tipoPago, BigDecimal monto, String referenciaBancaria, String estatus,
+                Date fechaPago, int idAspirante, Integer idGuiaEstudio, Integer idCursoAdmision,
+                Timestamp createdAt) {
+        this.idPago = idPago;
+        this.tipoPago = tipoPago;
+        this.monto = monto;
+        this.referenciaBancaria = referenciaBancaria;
+        this.estatus = estatus;
+        this.fechaPago = fechaPago;
+        this.idAspirante = idAspirante;
+        this.idGuiaEstudio = idGuiaEstudio;
+        this.idCursoAdmision = idCursoAdmision;
+        this.createdAt = createdAt;
+    }
+
+    public int getIdPago() { return idPago; }
+    public void setIdPago(int idPago) { this.idPago = idPago; }
+
+    public String getTipoPago() { return tipoPago; }
+    public void setTipoPago(String tipoPago) { this.tipoPago = tipoPago; }
+
+    public BigDecimal getMonto() { return monto; }
+    public void setMonto(BigDecimal monto) { this.monto = monto; }
+
+    public String getReferenciaBancaria() { return referenciaBancaria; }
+    public void setReferenciaBancaria(String referenciaBancaria) { this.referenciaBancaria = referenciaBancaria; }
+
+    public String getEstatus() { return estatus; }
+    public void setEstatus(String estatus) { this.estatus = estatus; }
+
+    public Date getFechaPago() { return fechaPago; }
+    public void setFechaPago(Date fechaPago) { this.fechaPago = fechaPago; }
+
+    public int getIdAspirante() { return idAspirante; }
+    public void setIdAspirante(int idAspirante) { this.idAspirante = idAspirante; }
+
+    public Integer getIdGuiaEstudio() { return idGuiaEstudio; }
+    public void setIdGuiaEstudio(Integer idGuiaEstudio) { this.idGuiaEstudio = idGuiaEstudio; }
+
+    public Integer getIdCursoAdmision() { return idCursoAdmision; }
+    public void setIdCursoAdmision(Integer idCursoAdmision) { this.idCursoAdmision = idCursoAdmision; }
+
+    public Timestamp getCreatedAt() { return createdAt; }
+    public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }
+
+    @Override
+    public String toString() {
+        return tipoPago + " - Ref: " + referenciaBancaria + " ($" + monto + ")";
+    }
+}
+=== PeriodoEscolar.java ===
+package app.utl.sistemaUTL.Model;
+
+import java.sql.Date;
+
+public class PeriodoEscolar {
+    private int idPeriodo;
+    private String nombrePeriodo;
+    private Date fechaInicio;
+    private Date fechaFin;
+
+    public PeriodoEscolar() {}
+
+    public PeriodoEscolar(int idPeriodo, String nombrePeriodo, Date fechaInicio, Date fechaFin) {
+        this.idPeriodo = idPeriodo;
+        this.nombrePeriodo = nombrePeriodo;
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
+    }
+
+    public int getIdPeriodo() { return idPeriodo; }
+    public void setIdPeriodo(int idPeriodo) { this.idPeriodo = idPeriodo; }
+
+    public String getNombrePeriodo() { return nombrePeriodo; }
+    public void setNombrePeriodo(String nombrePeriodo) { this.nombrePeriodo = nombrePeriodo; }
+
+    public Date getFechaInicio() { return fechaInicio; }
+    public void setFechaInicio(Date fechaInicio) { this.fechaInicio = fechaInicio; }
+
+    public Date getFechaFin() { return fechaFin; }
+    public void setFechaFin(Date fechaFin) { this.fechaFin = fechaFin; }
+
+    @Override
+    public String toString() {
+        return nombrePeriodo + " (" + fechaInicio + " a " + fechaFin + ")";
+    }
+}
+=== Persona.java ===
+package app.utl.sistemaUTL.Model;
+
+import java.sql.Timestamp;
+
+// Modelo de la tabla `persona`: la cuenta de acceso al sistema. Cada cuenta
+// tiene un correo, un rol y estÃ¡ ligada a UNA sola persona: un aspirante, un
+// alumno, un profesor o un administrativo (los otros tres ids quedan en null).
+// La contraseÃ±a solo se usa al guardar y siempre va cifrada (hash), nunca en
+// texto. Al consultar (listar y obtener) MySQL no la devuelve, asÃ­ que
+// `contrasenia` queda en null.
+// Solo guarda datos; no tiene lÃ³gica.
+
+public class Persona {
+    private int idPersona;
+    private String correo;
+    private String contrasenia; // hash; solo se llena al crear
+    private int idRol;
+    private Integer idAspirante;       // Integer porque puede ser null
+    private Integer idAlumno;
+    private Integer idProfesor;
+    private Integer idAdministrativo;
+    private Timestamp ultimoAcceso;
+
+    public Persona() {}
+    public Persona(int idPersona, String correo, String contrasenia, int idRol,
+                   Integer idAspirante, Integer idAlumno, Integer idProfesor, Integer idAdministrativo) {
+        this.idPersona = idPersona;
+        this.correo = correo;
+        this.contrasenia = contrasenia;
+        this.idRol = idRol;
+        this.idAspirante = idAspirante;
+        this.idAlumno = idAlumno;
+        this.idProfesor = idProfesor;
+        this.idAdministrativo = idAdministrativo;
+    }
+
+    public int getIdPersona() { return idPersona; }
+    public void setIdPersona(int idPersona) { this.idPersona = idPersona; }
+    public String getCorreo() { return correo; }
+    public void setCorreo(String correo) { this.correo = correo; }
+    public String getContrasenia() { return contrasenia; }
+    public void setContrasenia(String contrasenia) { this.contrasenia = contrasenia; }
+    public int getIdRol() { return idRol; }
+    public void setIdRol(int idRol) { this.idRol = idRol; }
+    public Integer getIdAspirante() { return idAspirante; }
+    public void setIdAspirante(Integer idAspirante) { this.idAspirante = idAspirante; }
+    public Integer getIdAlumno() { return idAlumno; }
+    public void setIdAlumno(Integer idAlumno) { this.idAlumno = idAlumno; }
+    public Integer getIdProfesor() { return idProfesor; }
+    public void setIdProfesor(Integer idProfesor) { this.idProfesor = idProfesor; }
+    public Integer getIdAdministrativo() { return idAdministrativo; }
+    public void setIdAdministrativo(Integer idAdministrativo) { this.idAdministrativo = idAdministrativo; }
+    public Timestamp getUltimoAcceso() { return ultimoAcceso; }
+    public void setUltimoAcceso(Timestamp ultimoAcceso) { this.ultimoAcceso = ultimoAcceso; }
+
+    // Formato "1 - correo@dominio.com (rol 4) - alumno 7". No imprime la contraseÃ±a.
+    @Override
+    public String toString() {
+        String ligadoA;
+        if (idAspirante != null) ligadoA = "aspirante " + idAspirante;
+        else if (idAlumno != null) ligadoA = "alumno " + idAlumno;
+        else if (idProfesor != null) ligadoA = "profesor " + idProfesor;
+        else if (idAdministrativo != null) ligadoA = "administrativo " + idAdministrativo;
+        else ligadoA = "sin persona";
+        return idPersona + " - " + correo + " (rol " + idRol + ") - " + ligadoA;
+    }
+}
+=== PlanEstudio.java ===
+package app.utl.sistemaUTL.Model;
+
+public class PlanEstudio {
+    private int idPlanEstudio;
+    private String nombrePlan;
+    private int anio;
+
+    public PlanEstudio() {}
+    public PlanEstudio(int idPlanEstudio, String nombrePlan, int anio) {
+        this.idPlanEstudio = idPlanEstudio;
+        this.nombrePlan = nombrePlan;
+        this.anio = anio;
+    }
+
+    public int getIdPlanEstudio() { return idPlanEstudio; }
+    public void setIdPlanEstudio(int idPlanEstudio) { this.idPlanEstudio = idPlanEstudio; }
+    public String getNombrePlan() { return nombrePlan; }
+    public void setNombrePlan(String nombrePlan) { this.nombrePlan = nombrePlan; }
+    public int getAnio() { return anio; }
+    public void setAnio(int anio) { this.anio = anio; }
+
+    @Override
+    public String toString() { return idPlanEstudio + " - " + nombrePlan + " (" + anio + ")"; }
+}
+=== PlanMateria.java ===
+package app.utl.sistemaUTL.Model;
+
+// Modelo de la tabla `plan_materia`: dice en quÃ© cuatrimestre se lleva una
+// materia dentro de un plan de estudio (por ejemplo, la materia 5 se lleva
+// en el cuatrimestre 3 del plan 1). La llave primaria es plan + materia.
+// Los nombres (nombrePlan y nombreMateria) solo se llenan al consultar,
+// porque vienen de un JOIN; al guardar no se mandan.
+// Solo guarda datos; no tiene lÃ³gica.
+
+public class PlanMateria {
+    private int idPlanEstudio;
+    private int idMateria;
+    private int cuatrimestre;
+    private String nombrePlan;
+    private String nombreMateria;
+
+    public PlanMateria() {}
+    public PlanMateria(int idPlanEstudio, int idMateria, int cuatrimestre) {
+        this.idPlanEstudio = idPlanEstudio;
+        this.idMateria = idMateria;
+        this.cuatrimestre = cuatrimestre;
+    }
+    public PlanMateria(int idPlanEstudio, String nombrePlan, int idMateria, String nombreMateria, int cuatrimestre) {
+        this(idPlanEstudio, idMateria, cuatrimestre);
+        this.nombrePlan = nombrePlan;
+        this.nombreMateria = nombreMateria;
+    }
+
+    public int getIdPlanEstudio() { return idPlanEstudio; }
+    public void setIdPlanEstudio(int idPlanEstudio) { this.idPlanEstudio = idPlanEstudio; }
+    public int getIdMateria() { return idMateria; }
+    public void setIdMateria(int idMateria) { this.idMateria = idMateria; }
+    public int getCuatrimestre() { return cuatrimestre; }
+    public void setCuatrimestre(int cuatrimestre) { this.cuatrimestre = cuatrimestre; }
+    public String getNombrePlan() { return nombrePlan; }
+    public void setNombrePlan(String nombrePlan) { this.nombrePlan = nombrePlan; }
+    public String getNombreMateria() { return nombreMateria; }
+    public void setNombreMateria(String nombreMateria) { this.nombreMateria = nombreMateria; }
+
+    // Formato "Plan X | Cuatrimestre 3 | Materia Y", Ãºtil para imprimir o llenar listas
+    @Override
+    public String toString() {
+        String plan = (nombrePlan != null) ? nombrePlan : "plan " + idPlanEstudio;
+        String materia = (nombreMateria != null) ? nombreMateria : "materia " + idMateria;
+        return plan + " | Cuatrimestre " + cuatrimestre + " | " + materia;
+    }
+}
+=== Rol.java ===
+package app.utl.sistemaUTL.Model;
+
+
+ // Modelo de la tabla `rol`: un tipo de usuario del sistema
+ // (Administrador, Profesor, Alumno, etc.).
+ // Solo guarda datos; no tiene lÃ³gica.
+
+public class Rol {
+    private int idRol;
+    private String nombreRol;
+
+    public Rol() {}
+    public Rol(int idRol, String nombreRol) {
+        this.idRol = idRol;
+        this.nombreRol = nombreRol;
+    }
+
+    public int getIdRol() { return idRol; }
+    public void setIdRol(int idRol) { this.idRol = idRol; }
+    public String getNombreRol() { return nombreRol; }
+    public void setNombreRol(String nombreRol) { this.nombreRol = nombreRol; }
+
+    // Formato "1 - Administrador", Ãºtil para imprimir o llenar listas
+    @Override
+    public String toString() { return idRol + " - " + nombreRol; }
+}
+=== AulaService.java ===
+package app.utl.sistemaUTL.Service;
+
+import app.utl.sistemaUTL.DAO.AulaDAO;
+import app.utl.sistemaUTL.Model.Aula;
+import java.util.List;
+
+/**
+ * Reglas de la aplicaciÃ³n para `aula`.
+ * Valida lo bÃ¡sico en Java antes de ir a MySQL (respuesta mÃ¡s rÃ¡pida);
+ * el procedimiento vuelve a validar y ademÃ¡s revisa que el edificio exista
+ * y que no haya duplicados.
+ */
+public class AulaService {
+    private final AulaDAO dao = new AulaDAO();
+
+    /** Da de alta un aula nueva. El tipo puede ser null. */
+    public void guardar(String numero, String tipo, int idEdificio) throws Exception {
+        validar(numero, tipo, idEdificio);
+        dao.crear(new Aula(0, numero.trim(), limpiarTipo(tipo), idEdificio)); // id 0: lo genera MySQL
+    }
+
+    public List<Aula> listar() throws Exception { return dao.listar(); }
+
+    /** Busca un aula por id; lanza error si no existe. */
+    public Aula obtener(int id) throws Exception {
+        validarId(id);
+        Aula aula = dao.obtener(id);
+        if (aula == null) throw new Exception("El aula no existe o estÃ¡ inactiva.");
+        return aula;
+    }
+
+    public void actualizar(int id, String numero, String tipo, int idEdificio) throws Exception {
+        validarId(id);
+        validar(numero, tipo, idEdificio);
+        dao.actualizar(new Aula(id, numero.trim(), limpiarTipo(tipo), idEdificio));
+    }
+
+    public void eliminar(int id) throws Exception {
+        validarId(id);
+        dao.eliminar(id);
+    }
+
+    private void validarId(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del aula debe ser mayor a 0.");
+    }
+
+    // Un tipo vacÃ­o se guarda como null (la columna acepta NULL)
+    private String limpiarTipo(String tipo) {
+        return (tipo == null || tipo.trim().isEmpty()) ? null : tipo.trim();
+    }
+
+    /**
+     * Validaciones de nÃºmero, tipo y edificio. El prefijo "[Java]" en los mensajes
+     * indica que el error saliÃ³ de aquÃ­ y no de MySQL.
+     */
+    private void validar(String numero, String tipo, int idEdificio) throws Exception {
+        if (numero == null || numero.trim().isEmpty()) throw new Exception("[Java] El nÃºmero del aula es obligatorio.");
+        String limpio = numero.trim();
+        if (limpio.length() > 20) throw new Exception("[Java] El nÃºmero del aula no puede pasar de 20 caracteres.");
+        // AquÃ­ sÃ­ se permiten nÃºmeros solos (aula "101")
+        if (!limpio.matches("^[a-zA-Z0-9Ã¡Ã©Ã­Ã³ÃºÃÃ‰ÃÃ“ÃšÃ±Ã‘ -]+$")) throw new Exception("[Java] El nÃºmero del aula solo puede llevar letras, nÃºmeros, espacios y guiones.");
+
+        String t = limpiarTipo(tipo);
+        if (t != null && !t.equals("Salon") && !t.equals("Laboratorio de computo") && !t.equals("Auditorio")) {
+            throw new Exception("[Java] El tipo de aula debe ser: Salon, Laboratorio de computo o Auditorio.");
+        }
+
+        if (idEdificio <= 0) throw new Exception("[Java] Debes seleccionar un edificio vÃ¡lido.");
+    }
+}
+=== CarreraService.java ===
+package app.utl.sistemaUTL.Service;
+
+import app.utl.sistemaUTL.DAO.CarreraDAO;
+import app.utl.sistemaUTL.Model.Carrera;
+import java.math.BigDecimal;
+import java.util.List;
+
+/**
+ * Reglas de la aplicaciÃ³n para `carrera`.
+ * Valida lo bÃ¡sico en Java antes de ir a MySQL (respuesta mÃ¡s rÃ¡pida);
+ * el procedimiento vuelve a validar y ademÃ¡s revisa que campus, modalidad y
+ * plan existan, y que no haya duplicados.
+ */
+public class CarreraService {
+    private final CarreraDAO dao = new CarreraDAO();
+
+    /** Da de alta una carrera nueva. idPlanEstudio puede ser null (sin plan). */
+    public void guardar(String nombre, double duracionAnios, int idCampus, int idModalidad, Integer idPlanEstudio) throws Exception {
+        validar(nombre, duracionAnios, idCampus, idModalidad, idPlanEstudio);
+        // BigDecimal.valueOf evita errores de redondeo de double (3.8 queda como 3.8)
+        dao.crear(new Carrera(0, nombre.trim(), BigDecimal.valueOf(duracionAnios), idCampus, idModalidad, idPlanEstudio)); // id 0: lo genera MySQL
+    }
+
+    public List<Carrera> listar() throws Exception { return dao.listar(); }
+
+    /** Busca una carrera por id; lanza error si no existe. */
+    public Carrera obtener(int id) throws Exception {
+        validarId(id);
+        Carrera carrera = dao.obtener(id);
+        if (carrera == null) throw new Exception("La carrera no existe o estÃ¡ inactiva.");
+        return carrera;
+    }
+
+    public void actualizar(int id, String nombre, double duracionAnios, int idCampus, int idModalidad, Integer idPlanEstudio) throws Exception {
+        validarId(id);
+        validar(nombre, duracionAnios, idCampus, idModalidad, idPlanEstudio);
+        dao.actualizar(new Carrera(id, nombre.trim(), BigDecimal.valueOf(duracionAnios), idCampus, idModalidad, idPlanEstudio));
+    }
+
+    public void eliminar(int id) throws Exception {
+        validarId(id);
+        dao.eliminar(id);
+    }
+
+    private void validarId(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID de la carrera debe ser mayor a 0.");
+    }
+
+    /**
+     * Validaciones de nombre, duraciÃ³n y llaves forÃ¡neas. El prefijo "[Java]" en
+     * los mensajes indica que el error saliÃ³ de aquÃ­ y no de MySQL.
+     */
+    private void validar(String nombre, double duracionAnios, int idCampus, int idModalidad, Integer idPlanEstudio) throws Exception {
+        if (nombre == null || nombre.trim().isEmpty()) throw new Exception("[Java] El nombre de la carrera es obligatorio.");
+        String limpio = nombre.trim();
+        if (limpio.length() > 80) throw new Exception("[Java] El nombre de la carrera no puede pasar de 80 caracteres.");
+        if (!limpio.matches("^[a-zA-ZÃ¡Ã©Ã­Ã³ÃºÃÃ‰ÃÃ“ÃšÃ±Ã‘Ã¼Ãœ .,()-]+$")) throw new Exception("[Java] El nombre de la carrera solo puede llevar letras, espacios y los signos . , ( ) -");
+        if (!limpio.matches(".*[a-zA-ZÃ¡Ã©Ã­Ã³ÃºÃÃ‰ÃÃ“ÃšÃ±Ã‘].*")) throw new Exception("[Java] El nombre de la carrera debe contener letras.");
+
+        // DuraciÃ³n: mayor a 0, mÃ¡ximo 10 aÃ±os y un solo decimal (Ej. 2.0 o 3.8)
+        if (duracionAnios <= 0 || duracionAnios > 10) throw new Exception("[Java] La duraciÃ³n debe ser mayor a 0 y no mÃ¡s de 10 aÃ±os.");
+        if (BigDecimal.valueOf(duracionAnios).stripTrailingZeros().scale() > 1) throw new Exception("[Java] La duraciÃ³n solo puede tener un decimal (Ej. 2.0 o 3.8).");
+
+        if (idCampus <= 0) throw new Exception("[Java] Debes seleccionar un campus vÃ¡lido.");
+        if (idModalidad <= 0) throw new Exception("[Java] Debes seleccionar una modalidad vÃ¡lida.");
+        if (idPlanEstudio != null && idPlanEstudio <= 0) throw new Exception("[Java] El plan de estudio seleccionado no es vÃ¡lido.");
+    }
+}
+=== ClaseService.java ===
+package app.utl.sistemaUTL.Service;
+
+import app.utl.sistemaUTL.DAO.ClaseDAO;
+import app.utl.sistemaUTL.DAO.IOperacionesCrud;
+import app.utl.sistemaUTL.Model.Clase;
+
+import java.util.List;
+
+public class ClaseService {
+    private final IOperacionesCrud<Clase> dao;
+
+    public ClaseService() {
+        this.dao = new ClaseDAO();
+    }
+
+    public ClaseService(IOperacionesCrud<Clase> dao) {
+        this.dao = dao;
+    }
+
+    public int guardar(int idGrupo, int idMateria, int idProfesor) throws Exception {
+        validar(idGrupo, idMateria, idProfesor);
+        return dao.crear(new Clase(0, idGrupo, idMateria, idProfesor));
+    }
+
+    public List<Clase> listar() throws Exception {
+        return dao.listar();
+    }
+
+    public Clase obtenerPorId(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID de la clase debe ser mayor a 0.");
+        return dao.obtenerPorId(id);
+    }
+
+    public void actualizar(int id, int idGrupo, int idMateria, int idProfesor) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID de la clase debe ser mayor a 0.");
+        validar(idGrupo, idMateria, idProfesor);
+        dao.actualizar(new Clase(id, idGrupo, idMateria, idProfesor));
+    }
+
+    public void eliminar(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID de la clase debe ser mayor a 0.");
+        dao.eliminar(id);
+    }
+
+    private void validar(int idGrupo, int idMateria, int idProfesor) throws Exception {
+        if (idGrupo <= 0 || idMateria <= 0 || idProfesor <= 0) {
+            throw new Exception("[Java] Debes seleccionar grupo, materia y profesor vÃ¡lidos.");
+        }
+    }
+}
+=== CursoAdmisionService.java ===
+package app.utl.sistemaUTL.Service;
+
+import app.utl.sistemaUTL.DAO.CursoAdmisionDAO;
+import app.utl.sistemaUTL.DAO.IOperacionesCrud;
+import app.utl.sistemaUTL.Model.CursoAdmision;
+
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+
+public class CursoAdmisionService {
+    private final IOperacionesCrud<CursoAdmision> dao;
+
+    public CursoAdmisionService() {
+        this.dao = new CursoAdmisionDAO();
+    }
+
+    public CursoAdmisionService(IOperacionesCrud<CursoAdmision> dao) {
+        this.dao = dao;
+    }
+
+    public int guardar(String tipoCurso, String fechaInicioStr, String fechaFinStr,
+                       int idMateria, int idProfesor, int idAula, int idPeriodo) throws Exception {
+        validar(tipoCurso, fechaInicioStr, fechaFinStr, idMateria, idProfesor, idAula, idPeriodo);
+        CursoAdmision curso = new CursoAdmision(
+                0, tipoCurso.trim(), Date.valueOf(fechaInicioStr.trim()), Date.valueOf(fechaFinStr.trim()),
+                idMateria, idProfesor, idAula, idPeriodo
+        );
+        return dao.crear(curso);
+    }
+
+    public List<CursoAdmision> listar() throws Exception {
+        return dao.listar();
+    }
+
+    public CursoAdmision obtenerPorId(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del curso de admisiÃ³n debe ser mayor a 0.");
+        return dao.obtenerPorId(id);
+    }
+
+    public void actualizar(int id, String tipoCurso, String fechaInicioStr, String fechaFinStr,
+                           int idMateria, int idProfesor, int idAula, int idPeriodo) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del curso de admisiÃ³n debe ser mayor a 0.");
+        validar(tipoCurso, fechaInicioStr, fechaFinStr, idMateria, idProfesor, idAula, idPeriodo);
+        CursoAdmision curso = new CursoAdmision(
+                id, tipoCurso.trim(), Date.valueOf(fechaInicioStr.trim()), Date.valueOf(fechaFinStr.trim()),
+                idMateria, idProfesor, idAula, idPeriodo
+        );
+        dao.actualizar(curso);
+    }
+
+    public void eliminar(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del curso de admisiÃ³n debe ser mayor a 0.");
+        dao.eliminar(id);
+    }
+
+    private void validar(String tipoCurso, String fechaInicioStr, String fechaFinStr,
+                         int idMateria, int idProfesor, int idAula, int idPeriodo) throws Exception {
+        if (tipoCurso == null || (!tipoCurso.trim().equals("Propedeutico") && !tipoCurso.trim().equals("Nivelacion"))) {
+            throw new Exception("[Java] El tipo de curso debe ser Propedeutico o Nivelacion.");
+        }
+        LocalDate inicio, fin;
+        try {
+            inicio = LocalDate.parse(fechaInicioStr.trim());
+            fin = LocalDate.parse(fechaFinStr.trim());
+        } catch (DateTimeParseException | NullPointerException e) {
+            throw new Exception("[Java] Formato de fecha invÃ¡lido. Usa YYYY-MM-DD.");
+        }
+        if (fin.isBefore(inicio)) {
+            throw new Exception("[Java] La fecha de fin no puede ser anterior a la fecha de inicio.");
+        }
+        if (idMateria <= 0 || idProfesor <= 0 || idAula <= 0 || idPeriodo <= 0) {
+            throw new Exception("[Java] Debes seleccionar materia, profesor, aula y periodo vÃ¡lidos.");
+        }
+    }
+}
+=== EdificioService.java ===
+package app.utl.sistemaUTL.Service;
+
+import app.utl.sistemaUTL.DAO.EdificioDAO;
+import app.utl.sistemaUTL.Model.Edificio;
+import java.util.List;
+
+/**
+ * Reglas de la aplicaciÃ³n para `edificio`.
+ * Valida lo bÃ¡sico en Java antes de ir a MySQL (respuesta mÃ¡s rÃ¡pida);
+ * el procedimiento vuelve a validar y ademÃ¡s revisa que el campus exista
+ * y que no haya duplicados.
+ */
+public class EdificioService {
+    private final EdificioDAO dao = new EdificioDAO();
+
+    /** Da de alta un edificio nuevo. El tipo puede ser null. */
+    public void guardar(String nombre, String tipo, int idCampus) throws Exception {
+        validar(nombre, tipo, idCampus);
+        dao.crear(new Edificio(0, nombre.trim(), limpiarTipo(tipo), idCampus)); // id 0: lo genera MySQL
+    }
+
+    public List<Edificio> listar() throws Exception { return dao.listar(); }
+
+    /** Busca un edificio por id; lanza error si no existe. */
+    public Edificio obtener(int id) throws Exception {
+        validarId(id);
+        Edificio edificio = dao.obtener(id);
+        if (edificio == null) throw new Exception("El edificio no existe o estÃ¡ inactivo.");
+        return edificio;
+    }
+
+    public void actualizar(int id, String nombre, String tipo, int idCampus) throws Exception {
+        validarId(id);
+        validar(nombre, tipo, idCampus);
+        dao.actualizar(new Edificio(id, nombre.trim(), limpiarTipo(tipo), idCampus));
+    }
+
+    public void eliminar(int id) throws Exception {
+        validarId(id);
+        dao.eliminar(id);
+    }
+
+    private void validarId(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del edificio debe ser mayor a 0.");
+    }
+
+    // Un tipo vacÃ­o se guarda como null (la columna acepta NULL)
+    private String limpiarTipo(String tipo) {
+        return (tipo == null || tipo.trim().isEmpty()) ? null : tipo.trim();
+    }
+
+    /**
+     * Validaciones de nombre, tipo y campus. El prefijo "[Java]" en los mensajes
+     * indica que el error saliÃ³ de aquÃ­ y no de MySQL.
+     */
+    private void validar(String nombre, String tipo, int idCampus) throws Exception {
+        if (nombre == null || nombre.trim().isEmpty()) throw new Exception("[Java] El nombre del edificio es obligatorio.");
+        String limpio = nombre.trim();
+        if (limpio.length() > 60) throw new Exception("[Java] El nombre del edificio no puede pasar de 60 caracteres.");
+        if (!limpio.matches("^[a-zA-Z0-9Ã¡Ã©Ã­Ã³ÃºÃÃ‰ÃÃ“ÃšÃ±Ã‘Ã¼Ãœ .-]+$")) throw new Exception("[Java] El nombre del edificio contiene sÃ­mbolos no permitidos.");
+        if (!limpio.matches(".*[a-zA-ZÃ¡Ã©Ã­Ã³ÃºÃÃ‰ÃÃ“ÃšÃ±Ã‘].*")) throw new Exception("[Java] El nombre del edificio debe contener letras, no solo nÃºmeros.");
+
+        String t = limpiarTipo(tipo);
+        if (t != null && !t.equals("Docencia") && !t.equals("Laboratorios") && !t.equals("Administrativo")) {
+            throw new Exception("[Java] El tipo de edificio debe ser: Docencia, Laboratorios o Administrativo.");
+        }
+
+        if (idCampus <= 0) throw new Exception("[Java] Debes seleccionar un campus vÃ¡lido.");
+    }
+}
+=== ExamenDiagnosticoService.java ===
+package app.utl.sistemaUTL.Service;
+
+import app.utl.sistemaUTL.DAO.ExamenDiagnosticoDAO;
+import app.utl.sistemaUTL.DAO.IOperacionesCrud;
+import app.utl.sistemaUTL.Model.ExamenDiagnostico;
+
+import java.math.BigDecimal;
+import java.sql.Date;
+import java.sql.Time;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+
+public class ExamenDiagnosticoService {
+    private final IOperacionesCrud<ExamenDiagnostico> dao;
+
+    public ExamenDiagnosticoService() {
+        this.dao = new ExamenDiagnosticoDAO();
+    }
+
+    public ExamenDiagnosticoService(IOperacionesCrud<ExamenDiagnostico> dao) {
+        this.dao = dao;
+    }
+
+    public int guardar(String fechaExamenStr, String horaInicioStr, String horaFinStr,
+                       BigDecimal calificacion, int idAspirante, int idAula) throws Exception {
+        if (idAspirante <= 0) throw new Exception("[Java] Debes seleccionar un aspirante vÃ¡lido.");
+        validar(fechaExamenStr, horaInicioStr, horaFinStr, calificacion, idAula);
+
+        ExamenDiagnostico examen = new ExamenDiagnostico(
+                0, Date.valueOf(fechaExamenStr.trim()),
+                Time.valueOf(LocalTime.parse(horaInicioStr.trim())),
+                Time.valueOf(LocalTime.parse(horaFinStr.trim())),
+                calificacion, idAspirante, idAula
+        );
+        return dao.crear(examen);
+    }
+
+    public List<ExamenDiagnostico> listar() throws Exception {
+        return dao.listar();
+    }
+
+    public ExamenDiagnostico obtenerPorId(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del examen debe ser mayor a 0.");
+        return dao.obtenerPorId(id);
+    }
+
+    public void actualizar(int id, String fechaExamenStr, String horaInicioStr, String horaFinStr,
+                           BigDecimal calificacion, int idAula) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del examen debe ser mayor a 0.");
+        validar(fechaExamenStr, horaInicioStr, horaFinStr, calificacion, idAula);
+
+        ExamenDiagnostico examen = new ExamenDiagnostico(
+                id, Date.valueOf(fechaExamenStr.trim()),
+                Time.valueOf(LocalTime.parse(horaInicioStr.trim())),
+                Time.valueOf(LocalTime.parse(horaFinStr.trim())),
+                calificacion, 0, idAula
+        );
+        dao.actualizar(examen);
+    }
+
+    public void eliminar(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del examen debe ser mayor a 0.");
+        dao.eliminar(id);
+    }
+
+    private void validar(String fechaExamenStr, String horaInicioStr, String horaFinStr,
+                         BigDecimal calificacion, int idAula) throws Exception {
+        try {
+            LocalDate.parse(fechaExamenStr.trim());
+        } catch (DateTimeParseException | NullPointerException e) {
+            throw new Exception("[Java] Formato de fecha invÃ¡lido. Usa YYYY-MM-DD.");
+        }
+        LocalTime inicio, fin;
+        try {
+            inicio = LocalTime.parse(horaInicioStr.trim());
+            fin = LocalTime.parse(horaFinStr.trim());
+        } catch (DateTimeParseException | NullPointerException e) {
+            throw new Exception("[Java] Formato de hora invÃ¡lido. Usa HH:MM o HH:MM:SS.");
+        }
+        if (!fin.isAfter(inicio)) {
+            throw new Exception("[Java] La hora de fin debe ser posterior a la hora de inicio.");
+        }
+        if (calificacion != null && (calificacion.compareTo(BigDecimal.ZERO) < 0 || calificacion.compareTo(new BigDecimal("100")) > 0)) {
+            throw new Exception("[Java] La calificaciÃ³n debe estar entre 0 y 100.");
+        }
+        if (idAula <= 0) {
+            throw new Exception("[Java] Debes seleccionar un aula vÃ¡lida.");
+        }
+    }
+}
+=== ExpedInicialService.java ===
+package app.utl.sistemaUTL.Service;
+
+import app.utl.sistemaUTL.DAO.ExpedInicialDAO;
+import app.utl.sistemaUTL.DAO.IOperacionesCrud;
+import app.utl.sistemaUTL.Model.ExpedInicial;
+
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+
+public class ExpedInicialService {
+    private final IOperacionesCrud<ExpedInicial> dao;
+
+    public ExpedInicialService() {
+        this.dao = new ExpedInicialDAO();
+    }
+
+    public ExpedInicialService(IOperacionesCrud<ExpedInicial> dao) {
+        this.dao = dao;
+    }
+
+    public int guardar(boolean actaNacimiento, boolean curp, boolean certificadoBachillerato,
+                       String fechaRevisionStr, int idAspirante, Integer idAdministrativo) throws Exception {
+        if (idAspirante <= 0) throw new Exception("[Java] Debes seleccionar un aspirante vÃ¡lido.");
+        if (idAdministrativo != null && idAdministrativo <= 0) {
+            throw new Exception("[Java] El administrativo seleccionado no es vÃ¡lido.");
+        }
+        Date fechaRevision = parsearFechaOpcional(fechaRevisionStr);
+
+        ExpedInicial exp = new ExpedInicial(
+                0, actaNacimiento, curp, certificadoBachillerato, null,
+                fechaRevision, idAspirante, idAdministrativo
+        );
+        return dao.crear(exp);
+    }
+
+    public List<ExpedInicial> listar() throws Exception {
+        return dao.listar();
+    }
+
+    public ExpedInicial obtenerPorId(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del expediente debe ser mayor a 0.");
+        return dao.obtenerPorId(id);
+    }
+
+    public void actualizar(int id, boolean actaNacimiento, boolean curp, boolean certificadoBachillerato,
+                           String fechaRevisionStr, Integer idAdministrativo) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del expediente debe ser mayor a 0.");
+        if (idAdministrativo != null && idAdministrativo <= 0) {
+            throw new Exception("[Java] El administrativo seleccionado no es vÃ¡lido.");
+        }
+        Date fechaRevision = parsearFechaOpcional(fechaRevisionStr);
+
+        ExpedInicial exp = new ExpedInicial(
+                id, actaNacimiento, curp, certificadoBachillerato, null,
+                fechaRevision, 0, idAdministrativo
+        );
+        dao.actualizar(exp);
+    }
+
+    public void eliminar(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del expediente debe ser mayor a 0.");
+        dao.eliminar(id);
+    }
+
+    private Date parsearFechaOpcional(String fechaStr) throws Exception {
+        if (fechaStr == null || fechaStr.trim().isEmpty()) return null;
+        try {
+            return Date.valueOf(LocalDate.parse(fechaStr.trim()));
+        } catch (DateTimeParseException e) {
+            throw new Exception("[Java] Formato de fecha invÃ¡lido. Usa YYYY-MM-DD.");
+        }
+    }
+}
+=== GrupoService.java ===
+package app.utl.sistemaUTL.Service;
+
+import app.utl.sistemaUTL.DAO.GrupoDAO;
+import app.utl.sistemaUTL.DAO.IOperacionesCrud;
+import app.utl.sistemaUTL.Model.Grupo;
+
+import java.util.List;
+
+public class GrupoService {
+    private final IOperacionesCrud<Grupo> dao;
+
+    public GrupoService() {
+        this.dao = new GrupoDAO();
+    }
+
+    public GrupoService(IOperacionesCrud<Grupo> dao) {
+        this.dao = dao;
+    }
+
+    public int guardar(String nombreGrupo, int cuatrimestre, int idCarrera, int idPeriodo) throws Exception {
+        validar(nombreGrupo, cuatrimestre, idCarrera, idPeriodo);
+        return dao.crear(new Grupo(0, nombreGrupo.trim(), cuatrimestre, idCarrera, idPeriodo));
+    }
+
+    public List<Grupo> listar() throws Exception {
+        return dao.listar();
+    }
+
+    public Grupo obtenerPorId(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del grupo debe ser mayor a 0.");
+        return dao.obtenerPorId(id);
+    }
+
+    public void actualizar(int id, String nombreGrupo, int cuatrimestre, int idCarrera, int idPeriodo) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del grupo debe ser mayor a 0.");
+        validar(nombreGrupo, cuatrimestre, idCarrera, idPeriodo);
+        dao.actualizar(new Grupo(id, nombreGrupo.trim(), cuatrimestre, idCarrera, idPeriodo));
+    }
+
+    public void eliminar(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del grupo debe ser mayor a 0.");
+        dao.eliminar(id);
+    }
+
+    private void validar(String nombreGrupo, int cuatrimestre, int idCarrera, int idPeriodo) throws Exception {
+        if (nombreGrupo == null || nombreGrupo.trim().isEmpty()) {
+            throw new Exception("[Java] El nombre del grupo es obligatorio.");
+        }
+        String limpio = nombreGrupo.trim();
+        if (limpio.length() > 10) {
+            throw new Exception("[Java] El nombre del grupo no puede superar los 10 caracteres.");
+        }
+        if (!limpio.matches("^[a-zA-Z0-9-]+$")) {
+            throw new Exception("[Java] El nombre del grupo solo puede contener letras, nÃºmeros y guiones.");
+        }
+        if (cuatrimestre < 1 || cuatrimestre > 12) {
+            throw new Exception("[Java] El cuatrimestre debe estar entre 1 y 12.");
+        }
+        if (idCarrera <= 0 || idPeriodo <= 0) {
+            throw new Exception("[Java] Debes seleccionar una carrera y un periodo vÃ¡lidos.");
+        }
+    }
+}
+=== GuiaEstudioService.java ===
+package app.utl.sistemaUTL.Service;
+
+import app.utl.sistemaUTL.DAO.GuiaEstudioDAO;
+import app.utl.sistemaUTL.Model.GuiaEstudio;
+import java.util.List;
+
+/**
+ * Reglas de la aplicaciÃ³n para `guia_estudio`.
+ * Valida lo bÃ¡sico en Java antes de ir a MySQL (respuesta mÃ¡s rÃ¡pida);
+ * el procedimiento vuelve a validar y ademÃ¡s revisa duplicados.
+ */
+public class GuiaEstudioService {
+    private final GuiaEstudioDAO dao = new GuiaEstudioDAO();
+
+    /** Da de alta una guÃ­a nueva. */
+    public void guardar(String area, String tema) throws Exception {
+        validar(area, tema);
+        dao.crear(new GuiaEstudio(0, area.trim(), tema.trim())); // id 0: lo genera MySQL
+    }
+
+    public List<GuiaEstudio> listar() throws Exception { return dao.listar(); }
+
+    /** Busca una guÃ­a por id; lanza error si no existe. */
+    public GuiaEstudio obtener(int id) throws Exception {
+        validarId(id);
+        GuiaEstudio guia = dao.obtener(id);
+        if (guia == null) throw new Exception("La guÃ­a de estudio no existe o estÃ¡ inactiva.");
+        return guia;
+    }
+
+    public void actualizar(int id, String area, String tema) throws Exception {
+        validarId(id);
+        validar(area, tema);
+        dao.actualizar(new GuiaEstudio(id, area.trim(), tema.trim()));
+    }
+
+    public void eliminar(int id) throws Exception {
+        validarId(id);
+        dao.eliminar(id);
+    }
+
+    private void validarId(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID de la guÃ­a de estudio debe ser mayor a 0.");
+    }
+
+    /**
+     * Validaciones de Ã¡rea y tema. El prefijo "[Java]" en los mensajes indica
+     * que el error saliÃ³ de aquÃ­ y no de MySQL.
+     */
+    private void validar(String area, String tema) throws Exception {
+        // Obligatorios
+        if (area == null || area.trim().isEmpty()) throw new Exception("[Java] El Ã¡rea de la guÃ­a de estudio es obligatoria.");
+        if (tema == null || tema.trim().isEmpty()) throw new Exception("[Java] El tema de la guÃ­a de estudio es obligatorio.");
+
+        String areaLimpia = area.trim();
+        String temaLimpio = tema.trim();
+
+        // Longitud (area VARCHAR 50, tema VARCHAR 100)
+        if (areaLimpia.length() > 50) throw new Exception("[Java] El Ã¡rea no puede pasar de 50 caracteres.");
+        if (temaLimpio.length() > 100) throw new Exception("[Java] El tema no puede pasar de 100 caracteres.");
+
+        // Formato
+        if (!areaLimpia.matches("^[a-zA-ZÃ¡Ã©Ã­Ã³ÃºÃÃ‰ÃÃ“ÃšÃ±Ã‘Ã¼Ãœ ]+$")) throw new Exception("[Java] El Ã¡rea solo puede llevar letras y espacios.");
+        if (!temaLimpio.matches("^[a-zA-Z0-9Ã¡Ã©Ã­Ã³ÃºÃÃ‰ÃÃ“ÃšÃ±Ã‘Ã¼Ãœ .,()-]+$")) throw new Exception("[Java] El tema contiene sÃ­mbolos no permitidos.");
+
+        // El tema debe tener al menos una letra (no solo nÃºmeros o signos)
+        if (!temaLimpio.matches(".*[a-zA-ZÃ¡Ã©Ã­Ã³ÃºÃÃ‰ÃÃ“ÃšÃ±Ã‘].*")) throw new Exception("[Java] El tema debe contener letras, no solo nÃºmeros o signos.");
+    }
+}
+=== HorarioClaseService.java ===
+package app.utl.sistemaUTL.Service;
+
+import app.utl.sistemaUTL.DAO.HorarioClaseDAO;
+import app.utl.sistemaUTL.DAO.IOperacionesCrud;
+import app.utl.sistemaUTL.Model.HorarioClase;
+
+import java.sql.Time;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+import java.util.Set;
+
+public class HorarioClaseService {
+    private static final Set<String> DIAS_VALIDOS = Set.of(
+            "Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado"
+    );
+
+    private final IOperacionesCrud<HorarioClase> dao;
+
+    public HorarioClaseService() {
+        this.dao = new HorarioClaseDAO();
+    }
+
+    public HorarioClaseService(IOperacionesCrud<HorarioClase> dao) {
+        this.dao = dao;
+    }
+
+    public int guardar(int idClase, int idAula, String diaSemana, String horaInicioStr, String horaFinStr) throws Exception {
+        validar(idClase, idAula, diaSemana, horaInicioStr, horaFinStr);
+        HorarioClase horario = new HorarioClase(
+                0, idClase, idAula, diaSemana.trim(),
+                Time.valueOf(LocalTime.parse(horaInicioStr.trim())),
+                Time.valueOf(LocalTime.parse(horaFinStr.trim()))
+        );
+        return dao.crear(horario);
+    }
+
+    public List<HorarioClase> listar() throws Exception {
+        return dao.listar();
+    }
+
+    public HorarioClase obtenerPorId(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del horario debe ser mayor a 0.");
+        return dao.obtenerPorId(id);
+    }
+
+    public void actualizar(int id, int idClase, int idAula, String diaSemana, String horaInicioStr, String horaFinStr) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del horario debe ser mayor a 0.");
+        validar(idClase, idAula, diaSemana, horaInicioStr, horaFinStr);
+        HorarioClase horario = new HorarioClase(
+                id, idClase, idAula, diaSemana.trim(),
+                Time.valueOf(LocalTime.parse(horaInicioStr.trim())),
+                Time.valueOf(LocalTime.parse(horaFinStr.trim()))
+        );
+        dao.actualizar(horario);
+    }
+
+    public void eliminar(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del horario debe ser mayor a 0.");
+        dao.eliminar(id);
+    }
+
+    private void validar(int idClase, int idAula, String diaSemana, String horaInicioStr, String horaFinStr) throws Exception {
+        if (idClase <= 0 || idAula <= 0) {
+            throw new Exception("[Java] Debes seleccionar una clase y un aula vÃ¡lidas.");
+        }
+        if (diaSemana == null || !DIAS_VALIDOS.contains(diaSemana.trim())) {
+            throw new Exception("[Java] El dÃ­a debe ser: Lunes, Martes, Miercoles, Jueves, Viernes o Sabado.");
+        }
+        LocalTime inicio, fin;
+        try {
+            inicio = LocalTime.parse(horaInicioStr.trim());
+            fin = LocalTime.parse(horaFinStr.trim());
+        } catch (DateTimeParseException | NullPointerException e) {
+            throw new Exception("[Java] Formato de hora invÃ¡lido. Usa HH:MM o HH:MM:SS.");
+        }
+        if (!fin.isAfter(inicio)) {
+            throw new Exception("[Java] La hora de fin debe ser posterior a la hora de inicio.");
+        }
+    }
+}
+=== MateriaService.java ===
+package app.utl.sistemaUTL.Service;
+
+import app.utl.sistemaUTL.DAO.MateriaDAO;
+import app.utl.sistemaUTL.Model.Materia;
+import java.util.List;
+
+public class MateriaService {
+    private final MateriaDAO dao = new MateriaDAO();
+
+    public void guardar(String nombre, String tipo) throws Exception {
+        validar(nombre, tipo);
+        dao.crear(new Materia(0, nombre.trim(), tipo));
+    }
+
+    public List<Materia> listar() throws Exception { return dao.listar(); }
+
+    public void actualizar(int id, String nombre, String tipo) throws Exception {
+        if (id <= 0) throw new Exception("El ID de la materia debe ser mayor a 0.");
+        validar(nombre, tipo);
+        dao.actualizar(new Materia(id, nombre.trim(), tipo));
+    }
+
+    public void eliminar(int id) throws Exception {
+        if (id <= 0) throw new Exception("El ID de la materia debe ser mayor a 0.");
+        dao.eliminar(id);
+    }
+
+    private void validar(String nombre, String tipo) throws Exception {
+        if (nombre == null || nombre.trim().isEmpty()) throw new Exception("[Java] El nombre de la materia es obligatorio.");
+        String limpio = nombre.trim();
+        if (limpio.length() > 80) throw new Exception("[Java] El nombre de la materia no puede pasar de 80 caracteres.");
+        if (!limpio.matches("^[a-zA-Z0-9Ã¡Ã©Ã­Ã³ÃºÃÃ‰ÃÃ“ÃšÃ±Ã‘ ]+$")) throw new Exception("[Java] No se permiten sÃ­mbolos especiales en la materia.");
+        if (limpio.matches("^[0-9 ]+$")) throw new Exception("[Java] El nombre de la materia debe incluir letras, no solo nÃºmeros.");
+        if (tipo != null && !tipo.equals("Tronco comun") && !tipo.equals("Especialidad") && !tipo.equals("Nivelacion")) {
+            throw new Exception("[Java] Tipo invÃ¡lido. Elige: Tronco comun, Especialidad o Nivelacion.");
+        }
+    }
+}
+=== PagoService.java ===
+package app.utl.sistemaUTL.Service;
+
+import app.utl.sistemaUTL.DAO.PagoDAO;
+import app.utl.sistemaUTL.Model.Pago;
+
+import java.math.BigDecimal;
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+
+public class PagoService {
+    private final PagoDAO dao;
+
+    public PagoService() {
+        this.dao = new PagoDAO();
+    }
+
+    public PagoService(PagoDAO dao) {
+        this.dao = dao;
+    }
+
+    public int guardar(String tipoPago, BigDecimal monto, String referenciaBancaria, String estatus,
+                       String fechaPagoStr, int idAspirante, Integer idGuiaEstudio, Integer idCursoAdmision) throws Exception {
+        String estatusLimpio = (estatus == null || estatus.trim().isEmpty()) ? "Pendiente" : estatus.trim();
+        Date fechaPago = validar(tipoPago, monto, referenciaBancaria, estatusLimpio, fechaPagoStr, idAspirante, idGuiaEstudio, idCursoAdmision);
+
+        Pago pago = new Pago(
+                0, tipoPago.trim(), monto, referenciaBancaria.trim(), estatusLimpio,
+                fechaPago, idAspirante, idGuiaEstudio, idCursoAdmision, null
+        );
+        return dao.crear(pago);
+    }
+
+    public List<Pago> listar() throws Exception {
+        return dao.listar();
+    }
+
+    public Pago obtenerPorId(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del pago debe ser mayor a 0.");
+        return dao.obtenerPorId(id);
+    }
+
+    public void actualizarEstatus(int idPago, String estatus, String fechaPagoStr) throws Exception {
+        if (idPago <= 0) throw new Exception("[Java] El ID del pago debe ser mayor a 0.");
+        if (estatus == null || (!estatus.trim().equals("Pendiente") && !estatus.trim().equals("Pagado") && !estatus.trim().equals("Cancelado"))) {
+            throw new Exception("[Java] El estatus debe ser Pendiente, Pagado o Cancelado.");
+        }
+        Date fechaPago = parsearFechaOpcional(fechaPagoStr);
+        if (estatus.trim().equals("Pagado") && fechaPago == null) {
+            throw new Exception("[Java] La fecha de pago es obligatoria cuando el estatus es Pagado.");
+        }
+        dao.actualizarEstatus(idPago, estatus.trim(), fechaPago);
+    }
+
+    private Date validar(String tipoPago, BigDecimal monto, String referencia, String estatus,
+                         String fechaPagoStr, int idAspirante, Integer idGuia, Integer idCurso) throws Exception {
+        if (tipoPago == null || (!tipoPago.trim().equals("Ficha") && !tipoPago.trim().equals("Nivelacion") && !tipoPago.trim().equals("Inscripcion"))) {
+            throw new Exception("[Java] El tipo de pago debe ser Ficha, Nivelacion o Inscripcion.");
+        }
+        if (monto == null || monto.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new Exception("[Java] El monto debe ser mayor a 0.");
+        }
+        if (referencia == null || referencia.trim().isEmpty()) {
+            throw new Exception("[Java] La referencia bancaria es obligatoria.");
+        }
+        if (referencia.trim().length() > 30) {
+            throw new Exception("[Java] La referencia bancaria no puede superar los 30 caracteres.");
+        }
+        if (!estatus.equals("Pendiente") && !estatus.equals("Pagado") && !estatus.equals("Cancelado")) {
+            throw new Exception("[Java] El estatus debe ser Pendiente, Pagado o Cancelado.");
+        }
+        Date fechaPago = parsearFechaOpcional(fechaPagoStr);
+        if (estatus.equals("Pagado") && fechaPago == null) {
+            throw new Exception("[Java] La fecha de pago es obligatoria cuando el estatus es Pagado.");
+        }
+        if (idAspirante <= 0) {
+            throw new Exception("[Java] Debes seleccionar un aspirante vÃ¡lido.");
+        }
+        if (idGuia != null && !tipoPago.trim().equals("Ficha")) {
+            throw new Exception("[Java] La guÃ­a de estudio solo aplica para pagos de tipo Ficha.");
+        }
+        if (idCurso != null && !tipoPago.trim().equals("Nivelacion")) {
+            throw new Exception("[Java] El curso de admisiÃ³n solo aplica para pagos de tipo Nivelacion.");
+        }
+        return fechaPago;
+    }
+
+    private Date parsearFechaOpcional(String fechaStr) throws Exception {
+        if (fechaStr == null || fechaStr.trim().isEmpty()) return null;
+        try {
+            return Date.valueOf(LocalDate.parse(fechaStr.trim()));
+        } catch (DateTimeParseException e) {
+            throw new Exception("[Java] Formato de fecha invÃ¡lido. Usa YYYY-MM-DD.");
+        }
+    }
+}
+=== PasswordUtil.java ===
+package app.utl.sistemaUTL.Service;
+
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.Base64;
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
+
+/**
+ * Cifra y verifica contraseÃ±as usando solo lo que ya trae Java (sin librerÃ­as extra).
+ *
+ * Usa PBKDF2 con HMAC-SHA256, una "sal" distinta para cada contraseÃ±a y muchas
+ * repeticiones, para que aunque se filtre la base de datos no se pueda sacar
+ * la contraseÃ±a original. Lo que se guarda en la columna `contrasenia` es:
+ *
+ *   pbkdf2_sha256$repeticiones$sal$hash
+ *
+ * (cabe de sobra en el VARCHAR(255) de la tabla).
+ */
+public class PasswordUtil {
+    private static final String ALGORITMO = "PBKDF2WithHmacSHA256";
+    private static final int REPETICIONES = 600_000;
+    private static final int BYTES_SAL = 16;
+    private static final int BITS_HASH = 256;
+
+    private PasswordUtil() {}
+
+    /** Convierte una contraseÃ±a en texto plano en su versiÃ³n cifrada para guardar en MySQL. */
+    public static String cifrar(String contrasenia) {
+        try {
+            byte[] sal = new byte[BYTES_SAL];
+            new SecureRandom().nextBytes(sal);
+            byte[] hash = derivar(contrasenia.toCharArray(), sal, REPETICIONES);
+            return "pbkdf2_sha256$" + REPETICIONES + "$"
+                    + Base64.getEncoder().encodeToString(sal) + "$"
+                    + Base64.getEncoder().encodeToString(hash);
+        } catch (Exception e) {
+            throw new IllegalStateException("No se pudo cifrar la contraseÃ±a.", e);
+        }
+    }
+
+    /** Revisa si una contraseÃ±a en texto plano coincide con la versiÃ³n cifrada guardada. */
+    public static boolean verificar(String contrasenia, String guardada) {
+        try {
+            String[] partes = guardada.split("\\$");
+            if (partes.length != 4 || !partes[0].equals("pbkdf2_sha256")) return false;
+            int repeticiones = Integer.parseInt(partes[1]);
+            byte[] sal = Base64.getDecoder().decode(partes[2]);
+            byte[] esperado = Base64.getDecoder().decode(partes[3]);
+            byte[] calculado = derivar(contrasenia.toCharArray(), sal, repeticiones);
+            // isEqual compara en tiempo constante (evita pistas por cuÃ¡nto tarda la comparaciÃ³n)
+            return MessageDigest.isEqual(esperado, calculado);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static byte[] derivar(char[] contrasenia, byte[] sal, int repeticiones) throws Exception {
+        PBEKeySpec spec = new PBEKeySpec(contrasenia, sal, repeticiones, BITS_HASH);
+        try {
+            return SecretKeyFactory.getInstance(ALGORITMO).generateSecret(spec).getEncoded();
+        } finally {
+            spec.clearPassword(); // borra la contraseÃ±a de la memoria
+        }
+    }
+}
+=== PeriodoEscolarService.java ===
+package app.utl.sistemaUTL.Service;
+
+import app.utl.sistemaUTL.DAO.PeriodoEscolarDAO;
+import app.utl.sistemaUTL.Model.PeriodoEscolar;
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+
+public class PeriodoEscolarService {
+    private final PeriodoEscolarDAO dao = new PeriodoEscolarDAO();
+
+    public void guardar(String nombre, String fechaInicioStr, String fechaFinStr) throws Exception {
+        validar(nombre, fechaInicioStr, fechaFinStr);
+        dao.crear(new PeriodoEscolar(0, nombre.trim(), Date.valueOf(fechaInicioStr.trim()), Date.valueOf(fechaFinStr.trim())));
+    }
+
+    public List<PeriodoEscolar> listar() throws Exception { return dao.listar(); }
+
+    public void actualizar(int id, String nombre, String fechaInicioStr, String fechaFinStr) throws Exception {
+        if (id <= 0) throw new Exception("El ID del periodo debe ser mayor a 0.");
+        validar(nombre, fechaInicioStr, fechaFinStr);
+        dao.actualizar(new PeriodoEscolar(id, nombre.trim(), Date.valueOf(fechaInicioStr.trim()), Date.valueOf(fechaFinStr.trim())));
+    }
+
+    public void eliminar(int id) throws Exception {
+        if (id <= 0) throw new Exception("El ID del periodo debe ser mayor a 0.");
+        dao.eliminar(id);
+    }
+
+    private void validar(String nombre, String fechaInicioStr, String fechaFinStr) throws Exception {
+        if (nombre == null || nombre.trim().isEmpty()) throw new Exception("[Java] El nombre del periodo es obligatorio.");
+        String limpio = nombre.trim();
+        if (limpio.length() > 30) throw new Exception("[Java] El nombre del periodo no puede pasar de 30 caracteres.");
+        if (!limpio.matches("^[a-zA-Z0-9Ã¡Ã©Ã­Ã³ÃºÃÃ‰ÃÃ“ÃšÃ±Ã‘ -]+$")) throw new Exception("[Java] Solo se permiten letras, nÃºmeros, espacios y guiones.");
+        if (limpio.matches("^[0-9 -]+$")) throw new Exception("[Java] El periodo debe incluir texto (Ej. Sep-Dic 2026), no solo nÃºmeros.");
+
+        LocalDate inicio, fin;
+        try {
+            inicio = LocalDate.parse(fechaInicioStr.trim());
+            fin = LocalDate.parse(fechaFinStr.trim());
+        } catch (DateTimeParseException | NullPointerException e) {
+            throw new Exception("[Java] Formato de fecha invÃ¡lido. Usa YYYY-MM-DD.");
+        }
+        if (!fin.isAfter(inicio)) throw new Exception("[Java] La fecha de fin debe ser posterior a la de inicio.");
+        if (ChronoUnit.DAYS.between(inicio, fin) < 15) throw new Exception("[Java] El periodo debe durar al menos 15 dÃ­as.");
+    }
+}
+=== PersonaService.java ===
+package app.utl.sistemaUTL.Service;
+
+import app.utl.sistemaUTL.DAO.PersonaDAO;
+import app.utl.sistemaUTL.Model.Persona;
+import java.util.List;
+
+/**
+ * Reglas de la aplicaciÃ³n para `persona` (las cuentas de acceso).
+ * Valida lo bÃ¡sico en Java antes de ir a MySQL (respuesta mÃ¡s rÃ¡pida);
+ * el procedimiento vuelve a validar y ademÃ¡s revisa que el rol y la persona
+ * ligada existan, que el rol coincida con el tipo de persona y que no haya
+ * duplicados.
+ *
+ * AquÃ­ es donde la contraseÃ±a se cifra: el DOA y MySQL nunca ven el texto.
+ */
+public class PersonaService {
+    private final PersonaDAO dao = new PersonaDAO();
+
+    /**
+     * Da de alta un usuario. Solo UNO de idAspirante, idAlumno, idProfesor e
+     * idAdministrativo debe traer valor; los otros tres van en null.
+     */
+    public void guardar(String correo, String contrasenia, int idRol,
+                        Integer idAspirante, Integer idAlumno, Integer idProfesor, Integer idAdministrativo) throws Exception {
+        validarCorreo(correo);
+        validarContrasenia(contrasenia);
+        validarRolYLigas(idRol, idAspirante, idAlumno, idProfesor, idAdministrativo);
+        String hash = PasswordUtil.cifrar(contrasenia);
+        dao.crear(new Persona(0, correo.trim(), hash, idRol, idAspirante, idAlumno, idProfesor, idAdministrativo)); // id 0: lo genera MySQL
+    }
+
+    public List<Persona> listar() throws Exception { return dao.listar(); }
+
+    /** Busca un usuario por id; lanza error si no existe. */
+    public Persona obtener(int id) throws Exception {
+        validarId(id);
+        Persona persona = dao.obtener(id);
+        if (persona == null) throw new Exception("El usuario no existe o estÃ¡ inactivo.");
+        return persona;
+    }
+
+    /**
+     * Cambia correo, rol y a quiÃ©n estÃ¡ ligado el usuario (no cambia la contraseÃ±a).
+     * Para convertir un aspirante en alumno: idAlumno con valor, los demÃ¡s en null
+     * y el rol de Alumno.
+     */
+    public void actualizar(int id, String correo, int idRol,
+                           Integer idAspirante, Integer idAlumno, Integer idProfesor, Integer idAdministrativo) throws Exception {
+        validarId(id);
+        validarCorreo(correo);
+        validarRolYLigas(idRol, idAspirante, idAlumno, idProfesor, idAdministrativo);
+        dao.actualizar(new Persona(id, correo.trim(), null, idRol, idAspirante, idAlumno, idProfesor, idAdministrativo));
+    }
+
+    /** Cambia la contraseÃ±a de un usuario (se cifra antes de guardar). */
+    public void cambiarContrasenia(int id, String nuevaContrasenia) throws Exception {
+        validarId(id);
+        validarContrasenia(nuevaContrasenia);
+        dao.cambiarContrasenia(id, PasswordUtil.cifrar(nuevaContrasenia));
+    }
+
+    public void eliminar(int id) throws Exception {
+        validarId(id);
+        dao.eliminar(id);
+    }
+
+    private void validarId(int id) throws Exception {
+        if (id <= 0) throw new Exception("[Java] El ID del usuario debe ser mayor a 0.");
+    }
+
+    /** Validaciones del correo. El prefijo "[Java]" indica que el error saliÃ³ de aquÃ­ y no de MySQL. */
+    private void validarCorreo(String correo) throws Exception {
+        if (correo == null || correo.trim().isEmpty()) throw new Exception("[Java] El correo es obligatorio.");
+        String limpio = correo.trim();
+        if (limpio.length() > 60) throw new Exception("[Java] El correo no puede pasar de 60 caracteres.");
+        if (!limpio.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) throw new Exception("[Java] El correo no tiene un formato vÃ¡lido (ejemplo: nombre@dominio.com).");
+    }
+
+    /**
+     * Reglas de la contraseÃ±a en texto plano (se revisan ANTES de cifrar, porque
+     * ya cifrada no se puede saber si era dÃ©bil): de 8 a 64 caracteres, sin
+     * espacios, con al menos una letra y un nÃºmero.
+     */
+    private void validarContrasenia(String contrasenia) throws Exception {
+        if (contrasenia == null || contrasenia.isEmpty()) throw new Exception("[Java] La contraseÃ±a es obligatoria.");
+        if (contrasenia.length() < 8) throw new Exception("[Java] La contraseÃ±a debe tener al menos 8 caracteres.");
+        if (contrasenia.length() > 64) throw new Exception("[Java] La contraseÃ±a no puede pasar de 64 caracteres.");
+        if (contrasenia.contains(" ")) throw new Exception("[Java] La contraseÃ±a no puede llevar espacios.");
+        if (!contrasenia.matches(".*[A-Za-z].*")) throw new Exception("[Java] La contraseÃ±a debe llevar al menos una letra.");
+        if (!contrasenia.matches(".*[0-9].*")) throw new Exception("[Java] La contraseÃ±a debe llevar al menos un nÃºmero.");
+    }
+
+    /** El rol debe ser vÃ¡lido y el usuario debe estar ligado a UNA sola persona. */
+    private void validarRolYLigas(int idRol, Integer idAspirante, Integer idAlumno, Integer idProfesor, Integer idAdministrativo) throws Exception {
+        if (idRol <= 0) throw new Exception("[Java] Debes seleccionar un rol vÃ¡lido.");
+
+        int ligas = 0;
+        if (idAspirante != null) { ligas++; if (idAspirante <= 0) throw new Exception("[Java] El aspirante seleccionado no es vÃ¡lido."); }
+        if (idAlumno != null) { ligas++; if (idAlumno <= 0) throw new Exception("[Java] El alumno seleccionado no es vÃ¡lido."); }
+        if (idProfesor != null) { ligas++; if (idProfesor <= 0) throw new Exception("[Java] El profesor seleccionado no es vÃ¡lido."); }
+        if (idAdministrativo != null) { ligas++; if (idAdministrativo <= 0) throw new Exception("[Java] El administrativo seleccionado no es vÃ¡lido."); }
+        if (ligas != 1) throw new Exception("[Java] El usuario debe estar ligado a uno solo: aspirante, alumno, profesor o administrativo.");
+    }
+}
+=== PlanEstudioService.java ===
+package app.utl.sistemaUTL.Service;
+
+import app.utl.sistemaUTL.DAO.PlanEstudioDAO;
+import app.utl.sistemaUTL.Model.PlanEstudio;
+import java.util.List;
+
+public class PlanEstudioService {
+    private final PlanEstudioDAO dao = new PlanEstudioDAO();
+
+    public void guardar(String nombre, String anioStr) throws Exception {
+        int anio = validar(nombre, anioStr);
+        dao.crear(new PlanEstudio(0, nombre.trim(), anio));
+    }
+
+    public List<PlanEstudio> listar() throws Exception { return dao.listar(); }
+
+    public void actualizar(int id, String nombre, String anioStr) throws Exception {
+        if (id <= 0) throw new Exception("El ID del plan debe ser mayor a 0.");
+        int anio = validar(nombre, anioStr);
+        dao.actualizar(new PlanEstudio(id, nombre.trim(), anio));
+    }
+
+    public void eliminar(int id) throws Exception {
+        if (id <= 0) throw new Exception("El ID del plan debe ser mayor a 0.");
+        dao.eliminar(id);
+    }
+
+    private int validar(String nombre, String anioStr) throws Exception {
+        if (nombre == null || nombre.trim().isEmpty()) throw new Exception("[Java] El nombre del plan de estudio es obligatorio.");
+        String limpio = nombre.trim();
+        if (limpio.length() > 60) throw new Exception("[Java] El nombre del plan no puede pasar de 60 caracteres.");
+        if (!limpio.matches("^[a-zA-Z0-9Ã¡Ã©Ã­Ã³ÃºÃÃ‰ÃÃ“ÃšÃ±Ã‘ .-]+$")) throw new Exception("[Java] El plan contiene sÃ­mbolos no permitidos.");
+        if (limpio.matches("^[0-9 .-]+$")) throw new Exception("[Java] El plan debe llevar texto (Ej. TSU en TI 2024), no solo nÃºmeros.");
+
+        int anio;
+        try {
+            anio = Integer.parseInt(anioStr.trim());
+        } catch (NumberFormatException | NullPointerException e) {
+            throw new Exception("[Java] El aÃ±o debe ser un nÃºmero vÃ¡lido (Ej. 2024).");
+        }
+        if (anio < 1995 || anio > 2100) throw new Exception("[Java] El aÃ±o del plan debe estar entre 1995 y 2100.");
+        return anio;
+    }
+}
+=== PlanMateriaService.java ===
+package app.utl.sistemaUTL.Service;
+
+import app.utl.sistemaUTL.DAO.PlanMateriaDAO;
+import app.utl.sistemaUTL.Model.PlanMateria;
+import java.util.List;
+
+/**
+ * Reglas de la aplicaciÃ³n para `plan_materia`.
+ * Valida lo bÃ¡sico en Java antes de ir a MySQL (respuesta mÃ¡s rÃ¡pida);
+ * el procedimiento vuelve a validar y ademÃ¡s revisa que el plan y la materia
+ * existan y que la materia no estÃ© repetida en el mismo plan.
+ */
+public class PlanMateriaService {
+    private final PlanMateriaDAO dao = new PlanMateriaDAO();
+
+    /** Asigna una materia a un plan de estudio en un cuatrimestre. */
+    public void guardar(int idPlan, int idMateria, int cuatrimestre) throws Exception {
+        validarIds(idPlan, idMateria);
+        validarCuatrimestre(cuatrimestre);
+        dao.crear(new PlanMateria(idPlan, idMateria, cuatrimestre));
+    }
+
+    public List<PlanMateria> listar() throws Exception { return dao.listar(); }
+
+    /** Busca una asignaciÃ³n por plan y materia; lanza error si no existe. */
+    public PlanMateria obtener(int idPlan, int idMateria) throws Exception {
+        validarIds(idPlan, idMateria);
+        PlanMateria pm = dao.obtener(idPlan, idMateria);
+        if (pm == null) throw new Exception("Esa materia no estÃ¡ asignada a ese plan de estudio.");
+        return pm;
+    }
+
+    /** Cambia el cuatrimestre en el que se lleva la materia dentro del plan. */
+    public void actualizar(int idPlan, int idMateria, int cuatrimestre) throws Exception {
+        validarIds(idPlan, idMateria);
+        validarCuatrimestre(cuatrimestre);
+        dao.actualizar(new PlanMateria(idPlan, idMateria, cuatrimestre));
+    }
+
+    /** Quita la materia del plan (borrado fÃ­sico). */
+    public void eliminar(int idPlan, int idMateria) throws Exception {
+        validarIds(idPlan, idMateria);
+        dao.eliminar(idPlan, idMateria);
+    }
+
+    /**
+     * Validaciones en Java. El prefijo "[Java]" en los mensajes indica
+     * que el error saliÃ³ de aquÃ­ y no de MySQL.
+     */
+    private void validarIds(int idPlan, int idMateria) throws Exception {
+        if (idPlan <= 0) throw new Exception("[Java] Debes seleccionar un plan de estudio vÃ¡lido.");
+        if (idMateria <= 0) throw new Exception("[Java] Debes seleccionar una materia vÃ¡lida.");
+    }
+
+    private void validarCuatrimestre(int cuatrimestre) throws Exception {
+        if (cuatrimestre < 1 || cuatrimestre > 12) throw new Exception("[Java] El cuatrimestre debe estar entre 1 y 12.");
+    }
+}
+=== RolService.java ===
+package app.utl.sistemaUTL.Service;
+
+import app.utl.sistemaUTL.DAO.RolDAO;
+import app.utl.sistemaUTL.Model.Rol;
+import java.util.List;
+
+/**
+ * Reglas de la aplicaciÃ³n para `rol`.
+ * Valida lo bÃ¡sico en Java antes de ir a MySQL (respuesta mÃ¡s rÃ¡pida);
+ * el procedimiento vuelve a validar y ademÃ¡s revisa duplicados.
+ */
+public class RolService {
+    private final RolDAO dao = new RolDAO();
+
+    /** Da de alta un rol nuevo. */
+    public void guardar(String nombre) throws Exception {
+        validar(nombre);
+        dao.crear(new Rol(0, nombre.trim())); // id 0: lo genera MySQL
+    }
+
+    public List<Rol> listar() throws Exception { return dao.listar(); }
+
+    /** Busca un rol por id; lanza error si no existe. */
+    public Rol obtener(int id) throws Exception {
+        if (id <= 0) throw new Exception("El ID del rol debe ser mayor a 0.");
+        Rol rol = dao.obtener(id);
+        if (rol == null) throw new Exception("El rol no existe o estÃ¡ inactivo.");
+        return rol;
+    }
+
+    public void actualizar(int id, String nombre) throws Exception {
+        if (id <= 0) throw new Exception("El ID del rol debe ser mayor a 0.");
+        validar(nombre);
+        dao.actualizar(new Rol(id, nombre.trim()));
+    }
+
+    public void eliminar(int id) throws Exception {
+        if (id <= 0) throw new Exception("El ID del rol debe ser mayor a 0.");
+        dao.eliminar(id);
+    }
+
+    /**
+     * Validaciones del nombre. El prefijo "[Java]" en los mensajes indica
+     * que el error saliÃ³ de aquÃ­ y no de MySQL.
+     */
+    private void validar(String nombre) throws Exception {
+        if (nombre == null || nombre.trim().isEmpty()) throw new Exception("[Java] El nombre del rol es obligatorio.");
+        String limpio = nombre.trim();
+        if (limpio.length() > 30) throw new Exception("[Java] El nombre del rol no puede pasar de 30 caracteres.");
+        if (!limpio.matches("^[a-zA-ZÃ¡Ã©Ã­Ã³ÃºÃÃ‰ÃÃ“ÃšÃ±Ã‘ ]+$")) throw new Exception("[Java] El nombre del rol solo puede llevar letras y espacios.");
+    }
+}
+=== SistemaUtlApplication.java ===
+package app.utl.sistemaUTL;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class SistemaUtlApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(SistemaUtlApplication.class, args);
+	}
+
+}
+=== SistemaUtlApplicationTests.java ===
+package app.utl.sistemaUTL;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class SistemaUtlApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}

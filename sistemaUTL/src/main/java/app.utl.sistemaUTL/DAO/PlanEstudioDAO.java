@@ -1,12 +1,14 @@
 package app.utl.sistemaUTL.DAO;
 
-import app.utl.sistemaUTL.db.ConexionMySQL;
 import app.utl.sistemaUTL.Model.PlanEstudio;
+import app.utl.sistemaUTL.db.ConexionMySQL;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
 public class PlanEstudioDAO {
+
     public void crear(PlanEstudio pe) throws SQLException {
         try (Connection conn = ConexionMySQL.getConnection();
              CallableStatement cs = conn.prepareCall("{CALL sp_plan_crear(?, ?)}")) {
@@ -22,10 +24,20 @@ public class PlanEstudioDAO {
              CallableStatement cs = conn.prepareCall("{CALL sp_plan_listar()}");
              ResultSet rs = cs.executeQuery()) {
             while (rs.next()) {
-                lista.add(new PlanEstudio(rs.getInt("id_plan_estudio"), rs.getString("nombre_plan"), rs.getInt("anio")));
+                lista.add(mapear(rs));
             }
         }
         return lista;
+    }
+
+    public PlanEstudio obtenerPorId(int id) throws SQLException {
+        try (Connection conn = ConexionMySQL.getConnection();
+             CallableStatement cs = conn.prepareCall("{CALL sp_plan_obtener(?)}")) {
+            cs.setInt(1, id);
+            try (ResultSet rs = cs.executeQuery()) {
+                return rs.next() ? mapear(rs) : null;
+            }
+        }
     }
 
     public void actualizar(PlanEstudio pe) throws SQLException {
@@ -44,5 +56,13 @@ public class PlanEstudioDAO {
             cs.setInt(1, id);
             cs.execute();
         }
+    }
+
+    private PlanEstudio mapear(ResultSet rs) throws SQLException {
+        return new PlanEstudio(
+                rs.getInt("id_plan_estudio"),
+                rs.getString("nombre_plan"),
+                rs.getInt("anio")
+        );
     }
 }
