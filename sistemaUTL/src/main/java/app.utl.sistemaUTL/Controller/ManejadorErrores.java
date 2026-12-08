@@ -17,7 +17,7 @@ import java.util.Map;
  *
  * Sin esta clase, Spring responde solo "500 Internal Server Error" y el mensaje se pierde.
  *
- * Está limitada con assignableTypes a los controllers de estas 7 tablas, para
+ * Está limitada con assignableTypes a los controllers de estas 8 tablas, para
  * no cambiar cómo responden los controllers de los demás. Si el equipo decide
  * usar un manejador de errores global, se quita assignableTypes (o se borra la clase).
  */
@@ -28,7 +28,8 @@ import java.util.Map;
         AulaController.class,
         CarreraController.class,
         PlanMateriaController.class,
-        PersonaController.class
+        PersonaController.class,
+        InscripcionController.class
 })
 public class ManejadorErrores {
 
